@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAC Student Rolls v3</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c10;--bg2:#0f1218;--bg3:#141820;--bg4:#1a1f2a;--bg5:#1f2535;
+  --border:#1e2535;--border2:#2a3348;--border3:#3a4560;
+  --text:#dde4f0;--text2:#7a87a0;--text3:#3d4d66;
+  --accent:#3b82f6;--accent2:#2563eb;
+  --green:#10b981;--green-bg:#021a10;--green-dim:#0a3020;
+  --yellow:#f59e0b;--yellow-bg:#1a1200;--yellow-dim:#2a1e00;
+  --red:#ef4444;--red-bg:#1a0505;--red-dim:#2a0a0a;
+  --purple:#8b5cf6;--purple-bg:#12082a;
+  --orange:#f97316;--orange-bg:#1a0800;
+  --cyan:#06b6d4;
+  --font:'IBM Plex Sans',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+  --r:8px;--r2:12px;--r3:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:13px;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(59,130,246,.07),transparent 70%);}
+.lbox{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r3);padding:40px;width:400px;position:relative;}
+.lbox::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);border-radius:var(--r3) var(--r3) 0 0;}
+.llogo{text-align:center;margin-bottom:32px;}
+.llogo .mk{font-family:var(--mono);font-size:34px;font-weight:600;letter-spacing:-2px;}
+.llogo .mk span{color:var(--accent);}
+.llogo .sub{font-size:10px;color:var(--text3);letter-spacing:3px;text-transform:uppercase;margin-top:5px;}
+.fg{margin-bottom:13px;}
+.fg label{display:block;font-size:10px;color:var(--text2);margin-bottom:4px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;}
+.fg select,.fg input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);padding:9px 11px;font-family:var(--font);font-size:13px;outline:none;transition:border-color .2s;}
+.fg select:focus,.fg input:focus{border-color:var(--accent);}
+.lbtn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:11px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);transition:background .15s;margin-top:4px;}
+.lbtn:hover{background:var(--accent2);}
+.lerr{background:var(--red-bg);color:var(--red);border:1px solid var(--red-dim);border-radius:var(--r);padding:8px 11px;font-size:12px;margin-bottom:10px;display:none;}
+/* APP */
+#app{display:none;height:100vh;flex-direction:column;}
+/* HEADER */
+.hdr{background:var(--bg2);border-bottom:1px solid var(--border);height:52px;display:flex;align-items:center;padding:0 16px;gap:10px;position:sticky;top:0;z-index:200;flex-shrink:0;}
+.hdr-brand{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-1px;flex-shrink:0;}
+.hdr-brand span{color:var(--accent);}
+.hdr-pills{display:flex;gap:5px;}
+.hpill{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-size:11px;color:var(--text2);display:flex;align-items:center;gap:4px;font-family:var(--mono);}
+.hpill input,.hpill select{background:none;border:none;outline:none;color:var(--accent);font-family:var(--mono);font-size:11px;width:36px;text-align:center;}
+.hpill select{width:auto;}
+.hspc{flex:1;}
+.hrgt{display:flex;align-items:center;gap:7px;}
+.rbadge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;font-family:var(--mono);}
+.rbadge.Manager{background:var(--purple-bg);color:var(--purple);border:1px solid rgba(139,92,246,.3);}
+.rbadge.Admin{background:var(--orange-bg);color:var(--orange);border:1px solid rgba(249,115,22,.3);}
+.rbadge.Tutor{background:rgba(59,130,246,.08);color:var(--accent);border:1px solid rgba(59,130,246,.3);}
+.uname{font-size:12px;color:var(--text2);}
+.ibtn{background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text2);padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:5px;font-family:var(--font);transition:all .15s;white-space:nowrap;}
+.ibtn:hover{background:var(--bg4);color:var(--text);}
+.sind{font-size:10px;color:var(--green);font-family:var(--mono);opacity:0;transition:opacity .3s;}
+.sind.on{opacity:1;}
+/* MAIN TABS */
+.mtabs{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 16px;display:flex;gap:1px;flex-shrink:0;overflow-x:auto;}
+.mtab{background:none;border:none;border-bottom:2px solid transparent;color:var(--text3);padding:11px 13px;cursor:pointer;font-size:12px;font-weight:500;font-family:var(--font);white-space:nowrap;transition:all .15s;}
+.mtab:hover{color:var(--text2);}
+.mtab.on{color:var(--accent);border-bottom-color:var(--accent);}
+/* TAB PANES */
+.tp{display:none;flex:1;overflow-y:auto;padding:16px;}
+.tp.on{display:block;}
+/* SUBTABS */
+.stabs{display:flex;gap:3px;margin-bottom:14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:3px;width:fit-content;}
+.stab{background:none;border:none;border-radius:var(--r);color:var(--text2);padding:6px 13px;cursor:pointer;font-size:12px;font-family:var(--font);transition:all .15s;}
+.stab.on{background:var(--bg5);color:var(--text);}
+.spane{display:none;}
+.spane.on{display:block;}
+/* TOOLBAR */
+.tb{display:flex;gap:7px;align-items:center;margin-bottom:13px;flex-wrap:wrap;}
+.tb select,.tb input[type=text]{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:6px 10px;font-family:var(--font);font-size:12px;outline:none;}
+.tb select:focus,.tb input:focus{border-color:var(--accent);}
+.tb label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);cursor:pointer;}
+.tspc{flex:1;}
+.sumbadge{font-size:11px;color:var(--text3);font-family:var(--mono);}
+/* BUTTONS */
+.btn{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text2);padding:6px 11px;cursor:pointer;font-size:12px;font-family:var(--font);transition:all .15s;white-space:nowrap;}
+.btn:hover{background:var(--bg4);color:var(--text);}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500;}
+.btn.pri:hover{background:var(--accent2);}
+.btn.dan{background:var(--red-bg);border-color:var(--red-dim);color:var(--red);}
+.btn.suc{background:var(--green-bg);border-color:var(--green-dim);color:var(--green);}
+.btn.wrn{background:var(--yellow-bg);border-color:var(--yellow-dim);color:var(--yellow);}
+.btn.sm{padding:3px 8px;font-size:11px;}
+/* BADGES */
+.badge{font-size:10px;padding:2px 6px;border-radius:7px;font-weight:600;font-family:var(--mono);}
+.b-act{background:var(--green-bg);color:var(--green);border:1px solid var(--green-dim);}
+.b-ina{background:var(--bg4);color:var(--text3);border:1px solid var(--border);}
+.b-done{background:var(--green-bg);color:var(--green);}
+.b-pend{background:var(--yellow-bg);color:var(--yellow);}
+.b-lock{background:var(--red-bg);color:var(--red);border:1px solid var(--red-dim);}
+.b-pts{background:rgba(6,182,212,.1);color:var(--cyan);border:1px solid rgba(6,182,212,.2);}
+.b-psc{background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.2);}
+/* TOOLTIP */
+.tt{position:relative;}
+.tt:hover::after{content:attr(data-t);position:absolute;bottom:calc(100%+5px);left:50%;transform:translateX(-50%);background:var(--bg5);border:1px solid var(--border2);color:var(--text);font-size:10px;padding:3px 7px;border-radius:5px;white-space:nowrap;z-index:999;pointer-events:none;font-family:var(--font);}
+/* CLASS CARDS */
+.dayblock{margin-bottom:11px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;}
+.dayhdr{padding:10px 14px;display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;transition:background .15s;}
+.dayhdr:hover{background:var(--bg3);}
+.daylbl{font-weight:600;font-size:13px;}
+.dayct{font-size:10px;color:var(--text3);background:var(--bg3);padding:2px 7px;border-radius:8px;font-family:var(--mono);}
+.dayarr{margin-left:auto;color:var(--text3);transition:transform .2s;}
+.dayarr.col{transform:rotate(-90deg);}
+.daycards{padding:0 10px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px;}
+.ccard{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:12px;cursor:pointer;transition:all .15s;}
+.ccard:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 4px 16px rgba(59,130,246,.1);}
+.ccard.omit{opacity:.4;}
+.ccard-lv{font-family:var(--mono);font-size:10px;color:var(--accent);margin-bottom:3px;}
+.ccard-sj{font-size:14px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.ccard-mt{font-size:11px;color:var(--text2);display:flex;flex-direction:column;gap:2px;}
+.ccard-ft{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
+.ccard-tr{font-size:11px;color:var(--text3);}
+/* ROLL */
+.rollhdr{display:flex;align-items:center;gap:9px;margin-bottom:13px;flex-wrap:wrap;}
+.rolltitle h2{font-size:17px;font-weight:600;}
+.rolltitle p{font-size:12px;color:var(--text2);}
+.rollr{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.wksel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:5px 9px;font-family:var(--font);font-size:12px;outline:none;}
+.rollwrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r2);}
+.rtbl{width:100%;border-collapse:collapse;font-size:12px;}
+.rtbl th{background:var(--bg2);border-bottom:2px solid var(--border2);padding:7px 6px;text-align:left;font-size:10px;font-weight:600;color:var(--text3);white-space:nowrap;letter-spacing:.5px;text-transform:uppercase;position:sticky;top:0;z-index:10;}
+.rtbl td{padding:4px 6px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.rtbl tr:hover td{background:var(--bg2);}
+.rtbl tr.crow td{background:var(--red-bg);}
+.rtbl select,.rtbl textarea{background:var(--bg3);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:var(--font);font-size:11px;outline:none;}
+.rtbl select{padding:3px 4px;}
+.rtbl textarea{padding:3px 5px;resize:vertical;min-height:30px;}
+.rtbl select:focus,.rtbl textarea:focus{border-color:var(--accent);}
+.scell{min-width:145px;}
+.sn{font-weight:500;}
+.ssb{font-size:10px;color:var(--text3);font-family:var(--mono);}
+.fubadge{background:rgba(249,115,22,.1);color:var(--orange);border:1px solid rgba(249,115,22,.2);font-size:9px;padding:1px 5px;border-radius:4px;display:inline-block;margin-top:2px;}
+.fubanner{background:rgba(249,115,22,.07);border:1px solid rgba(249,115,22,.2);border-radius:var(--r);padding:9px 13px;font-size:12px;color:var(--orange);margin-bottom:11px;}
+.phasewarn{background:rgba(6,182,212,.06);border:1px solid rgba(6,182,212,.2);border-radius:var(--r);padding:7px 11px;font-size:11px;color:var(--cyan);margin-bottom:10px;}
+/* MASTERSHEET */
+.mswrap{overflow:auto;border:1px solid var(--border);border-radius:var(--r2);}
+.mstbl{border-collapse:collapse;font-size:11px;}
+.mstbl th{background:var(--bg2);border:1px solid var(--border);padding:6px 9px;font-size:10px;color:var(--text3);white-space:nowrap;position:sticky;top:0;z-index:5;font-family:var(--mono);}
+.mstbl td{border:1px solid var(--border);padding:5px 8px;text-align:center;}
+.mstbl .sc{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--bg2);z-index:4;min-width:155px;}
+.mstbl .sc2{position:sticky;left:155px;background:var(--bg2);z-index:4;min-width:38px;}
+.mstbl .sc3{position:sticky;left:193px;background:var(--bg2);z-index:4;white-space:nowrap;min-width:80px;}
+.hwH{background:var(--green-bg);color:var(--green);font-weight:700;font-family:var(--mono);}
+.hwP{background:var(--yellow-bg);color:var(--yellow);font-weight:700;font-family:var(--mono);}
+.hwN{background:var(--red-bg);color:var(--red);font-weight:700;font-family:var(--mono);}
+.hwe{color:var(--text3);}
+.cwk{background:rgba(59,130,246,.07)!important;border-left:2px solid var(--accent)!important;}
+/* MGMT TABLES */
+.tblwrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;}
+.gtbl{width:100%;border-collapse:collapse;font-size:12px;}
+.gtbl th{text-align:left;font-size:10px;color:var(--text3);border-bottom:2px solid var(--border2);padding:8px 10px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;cursor:pointer;user-select:none;}
+.gtbl th:hover{color:var(--text2);}
+.gtbl td{padding:9px 10px;border-bottom:1px solid var(--border);}
+.gtbl tr:hover td{background:var(--bg3);}
+.gtbl tr:last-child td{border-bottom:none;}
+.tblacts{display:flex;gap:4px;flex-wrap:wrap;}
+/* NOTES */
+.ncard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:13px;margin-bottom:9px;}
+.ncard-hdr{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap;}
+.nmeta{font-size:10px;color:var(--text3);font-family:var(--mono);}
+.nbody{font-size:12px;color:var(--text2);line-height:1.65;white-space:pre-wrap;}
+.nauthor{font-size:12px;font-weight:600;}
+/* HISTORY */
+.histwrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:15px;}
+.hwk{margin-bottom:15px;padding-bottom:15px;border-bottom:1px solid var(--border);}
+.hwk:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.hwk h3{font-size:11px;font-weight:600;color:var(--accent);margin-bottom:7px;font-family:var(--mono);}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:5px;}
+.hcell{background:var(--bg3);border-radius:var(--r);padding:6px 9px;}
+.hcl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.hcv{font-size:12px;font-weight:500;font-family:var(--mono);}
+/* PROMOTION */
+.pgrades{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px;}
+.pg{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:6px 11px;font-family:var(--mono);font-size:12px;cursor:pointer;}
+.plog{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);max-height:190px;overflow-y:auto;}
+.plrow{display:flex;gap:10px;padding:6px 11px;border-bottom:1px solid var(--border);font-size:11px;}
+.plrow:last-child{border-bottom:none;}
+.plts{color:var(--text3);font-family:var(--mono);flex-shrink:0;font-size:10px;}
+/* WEEK MGMT */
+.wmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:9px;margin-bottom:13px;}
+.wmi{background:var(--bg3);border-radius:var(--r);padding:10px;}
+.wmi label{display:block;font-size:10px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+.wmi select,.wmi input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 9px;font-family:var(--font);font-size:12px;outline:none;}
+.wklocks{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;}
+.wkl{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:5px 9px;font-family:var(--mono);font-size:11px;}
+/* HELP */
+.hcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:15px;margin-bottom:11px;}
+.hcard h3{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:9px;}
+.hcard h4{font-size:12px;font-weight:600;margin-bottom:4px;margin-top:9px;}
+.hcard p{font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:5px;}
+.hcard ul{font-size:12px;color:var(--text2);line-height:1.8;padding-left:17px;}
+.ktbl{border-collapse:collapse;width:100%;font-size:12px;}
+.ktbl td{padding:5px 8px;border-bottom:1px solid var(--border);}
+.ktbl td:first-child{font-family:var(--mono);font-weight:600;color:var(--accent);width:100px;}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:1000;display:flex;align-items:center;justify-content:center;padding:15px;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r3);padding:22px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:5px;}
+.modal .mp{font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.5;}
+.mwarn{color:var(--red);}
+.macts{display:flex;gap:7px;justify-content:flex-end;margin-top:14px;}
+.mfg{margin-bottom:11px;}
+.mfg label{display:block;font-size:10px;color:var(--text2);margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px;}
+.mfg input,.mfg select,.mfg textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:7px 10px;font-family:var(--font);font-size:12px;outline:none;}
+.mfg select:focus,.mfg input:focus,.mfg textarea:focus{border-color:var(--accent);}
+.mfg textarea{min-height:65px;resize:vertical;}
+.mfg select[multiple]{height:95px;}
+.hint{font-size:10px;color:var(--text3);margin-top:3px;}
+.dwarn{font-size:11px;color:var(--yellow);margin-top:3px;display:none;}
+/* NOTIFS */
+.narea{position:fixed;top:58px;right:13px;z-index:2000;display:flex;flex-direction:column;gap:5px;pointer-events:none;}
+.notif{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:9px 13px;font-size:12px;max-width:270px;pointer-events:auto;animation:slin .2s ease;}
+.notif.suc{border-color:rgba(16,185,129,.4);background:var(--green-bg);}
+.notif.err{border-color:rgba(239,68,68,.4);background:var(--red-bg);}
+.notif.inf{border-color:rgba(59,130,246,.4);}
+@keyframes slin{from{transform:translateX(14px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+/* PING */
+.ppanel{position:fixed;bottom:13px;right:13px;background:var(--bg2);border:1px solid rgba(249,115,22,.3);border-radius:var(--r2);padding:11px;width:245px;max-height:210px;overflow-y:auto;z-index:300;display:none;}
+.ppanel h4{font-size:10px;color:var(--orange);font-weight:600;margin-bottom:7px;text-transform:uppercase;letter-spacing:1px;}
+.pitem{font-size:11px;color:var(--text2);margin-bottom:5px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+.pitem:last-child{border-bottom:none;}
+.pres{font-size:10px;color:var(--green);cursor:pointer;margin-top:2px;}
+/* MISC */
+.stitle{font-size:13px;font-weight:600;margin-bottom:11px;display:flex;align-items:center;justify-content:space-between;}
+/* ── ENHANCEMENTS ── */
+.fu-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 6px var(--orange);}
+.unsaved-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--yellow);margin-left:6px;vertical-align:middle;}
+.bulk-assign{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px;margin-bottom:12px;}
+.bulk-assign h4{font-size:12px;font-weight:600;margin-bottom:8px;color:var(--text2);}
+.bulk-select-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:5px;max-height:160px;overflow-y:auto;margin-bottom:8px;}
+.bulk-check{display:flex;align-items:center;gap:6px;background:var(--bg3);border-radius:5px;padding:5px 9px;font-size:11px;cursor:pointer;}
+.report-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:12px;}
+.report-section h3{font-size:13px;font-weight:600;margin-bottom:10px;color:var(--accent);}
+.report-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-bottom:10px;}
+.rstat{background:var(--bg3);border-radius:var(--r);padding:8px 10px;}
+.rstat-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.rstat-val{font-size:16px;font-weight:600;font-family:var(--mono);}
+.print-btn{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text2);padding:5px 11px;cursor:pointer;font-size:11px;font-family:var(--font);}
+.print-btn:hover{background:var(--bg4);color:var(--text);}
+.cls-search{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:6px 10px;font-family:var(--font);font-size:12px;outline:none;width:180px;}
+.cls-search:focus{border-color:var(--accent);}
+.multiterm-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:8px;}
+.mt-cell{background:var(--bg3);padding:5px;text-align:center;font-size:10px;font-family:var(--mono);}
+.mt-cell.mt-hdr{background:var(--bg2);color:var(--text3);font-size:9px;}
+.ls-warn{background:var(--yellow-bg);border:1px solid var(--yellow-dim);border-radius:var(--r);padding:7px 11px;font-size:11px;color:var(--yellow);margin-bottom:10px;display:none;}
+@media print{
+  .hdr,.mtabs,.tb,.rollr,.ibtn,.btn,.ppanel,.narea,.overlay{display:none!important;}
+  .tp{display:block!important;padding:0;}
+  .rtbl th,.rtbl td{border:1px solid #ccc;padding:4px 6px;font-size:10px;}
+  body{background:#fff;color:#000;}
+  .rtbl{font-size:10px;}
+  .print-header{display:block!important;}
+}
+.print-header{display:none;margin-bottom:12px;}
+.print-header h2{font-size:16px;font-weight:700;}
+.print-header p{font-size:11px;color:#555;}
+
+.empty{text-align:center;padding:45px 20px;color:var(--text3);font-size:12px;}
+select option{background:var(--bg3);}
+</style>
+</head>
+<body>
+<!-- LOGIN -->
+<div id="login-screen">
+<div class="lbox">
+  <div class="llogo"><div class="mk">J<span>A</span>C</div><div class="sub">Student Roll System</div></div>
+  <div class="lerr" id="lerr"></div>
+  <div class="fg"><label>Role</label>
+    <select id="lr" onchange="onRS()">
+      <option value="">Select role…</option>
+      <option>Manager</option><option>Admin</option><option>Tutor</option>
+    </select>
+  </div>
+  <div class="fg" id="tgrp" style="display:none"><label>Tutor</label><select id="lt"><option value="">Select tutor…</option></select></div>
+  <div class="fg"><label>Password</label><input type="password" id="lpw" onkeydown="if(event.key==='Enter')doLogin()"></div>
+  <button class="lbtn" onclick="doLogin()">Sign In</button>
+</div>
+</div>
+<!-- APP -->
+<div id="app">
+<div class="hdr">
+  <div class="hdr-brand">J<span>A</span>C</div>
+  <div class="hdr-pills">
+    <div class="hpill">Year<input type="number" id="hy" min="2020" max="2040" onchange="saveSets()"></div>
+    <div class="hpill">Term<select id="htm" onchange="saveSets()"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+    <div class="hpill">Week<select id="hwk" onchange="saveSets()"></select></div>
+  </div>
+  <div class="hspc"></div>
+  <div class="hrgt">
+    <span class="sind" id="sind">✓ saved</span>
+    <button class="ibtn" id="btnback" onclick="goBack()" style="display:none">← Back</button>
+    <button class="ibtn" id="btnundo" onclick="doUndo()" style="display:none">↩ Undo</button>
+    <span class="uname" id="huname"></span>
+    <span class="rbadge" id="hrbadge"></span>
+    <button class="ibtn" onclick="doLogout()">Sign Out</button>
+  </div>
+</div>
+<div class="mtabs" id="mtabs">
+  <button class="mtab on" onclick="goTab('classes')" id="mt-classes">Classes</button>
+  <button class="mtab" onclick="goTab('roll')" id="mt-roll" style="display:none">Roll</button>
+  <button class="mtab" onclick="goTab('notes')" id="mt-notes">Notes</button>
+  <button class="mtab adm" onclick="goTab('mastersheet')" id="mt-mastersheet">Mastersheet</button>
+  <button class="mtab adm" onclick="goTab('management')" id="mt-management">Management</button>
+  <button class="mtab adm" onclick="goTab('promotion')" id="mt-promotion">Promotion</button>
+  <button class="mtab adm" onclick="goTab('weekmgmt')" id="mt-weekmgmt">Week Mgmt</button>
+  <button class="mtab" onclick="goTab('history')" id="mt-history">History</button>
+  <button class="mtab adm" onclick="goTab('reports')" id="mt-reports">Reports</button>
+  <button class="mtab" onclick="goTab('help')" id="mt-help">Help</button>
+</div>
+<!-- CLASSES -->
+<div class="tp on" id="tp-classes">
+  <div class="tb">
+    <input type="text" class="cls-search" id="cl-srch" placeholder="Search classes…" oninput="renderCls()">
+    <select id="cl-lv" onchange="renderCls()"><option value="">All Levels</option></select>
+    <select id="cl-wk" onchange="renderCls()"></select>
+    <label><input type="checkbox" id="cl-om" onchange="renderCls()"> Show omitted</label>
+    <div class="tspc"></div>
+    <button class="btn" onclick="togDays(true)">Expand All</button>
+    <button class="btn" onclick="togDays(false)">Collapse All</button>
+    <button class="btn" onclick="jumpCW()">Current Week</button>
+  </div>
+  <div id="clscont"></div>
+</div>
+<!-- ROLL -->
+<div class="tp" id="tp-roll">
+  <div class="rollhdr">
+    <div class="rolltitle"><h2 id="rtitle">Roll</h2><p id="rsub"></p></div>
+    <div class="rollr">
+      <span class="badge b-lock" id="rlocked" style="display:none">🔒 Locked</span>
+      <select class="wksel" id="rwk" onchange="loadRoll()"></select>
+      <button class="btn pri" onclick="saveRoll()">Save Roll</button>
+      <button class="btn" onclick="notifyOfc()">Notify Office</button>
+      <button class="btn wrn" onclick="pingAdm()">Ping Admin</button>
+      <button class="print-btn" onclick="printRoll()">🖨 Print Roll</button>
+    </div>
+  </div>
+  <div id="rfubanner"></div>
+  <div class="rollwrap">
+    <table class="rtbl">
+      <thead><tr>
+        <th>Student</th><th>HW</th><th>Reason</th><th>Last Feedback</th><th>HW Set</th>
+        <th>Partic.</th><th>Attn.</th><th>Understood</th><th>Concern</th>
+        <th>Notes</th><th>Class Notes</th><th>Session Notes</th>
+      </tr></thead>
+      <tbody id="rbody"></tbody>
+    </table>
+  </div>
+  <div style="margin-top:7px;display:flex;align-items:center;gap:12px"><span style="font-size:10px;color:var(--text3)">Ctrl+S to save</span><span id="unsaved-ind" style="display:none;font-size:10px;color:var(--yellow)">● Unsaved changes</span></div>
+  <div class="print-header" id="print-header"><h2 id="print-title2"></h2><p id="print-sub2"></p></div>
+</div>
+<!-- NOTES -->
+<div class="tp" id="tp-notes">
+  <div class="tb">
+    <select id="nr-t" onchange="renderNotes()"><option value="">All Tutors</option></select>
+    <select id="nr-c" onchange="renderNotes()"><option value="">All Classes</option></select>
+    <select id="nr-w" onchange="renderNotes()"><option value="">All Weeks</option></select>
+    <select id="nr-l" onchange="renderNotes()"><option value="">All Levels</option></select>
+  </div>
+  <div id="ncont"></div>
+</div>
+<!-- MASTERSHEET -->
+<div class="tp" id="tp-mastersheet">
+  <div class="tb">
+    <select id="ms-lv" onchange="renderMS()"><option value="">All Levels</option></select>
+    <select id="ms-dy" onchange="renderMS()"><option value="">All Days</option></select>
+    <select id="ms-tr" onchange="renderMS()"><option value="">All Tutors</option></select>
+    <div class="tspc"></div>
+    <button class="btn suc" onclick="expCSV()">Export CSV</button>
+    <button class="btn wrn" onclick="cfm('stress','Stress Test','Randomise ALL roll data for all students across all weeks?',doStress)">Stress Test</button>
+    <button class="btn" onclick="cfm('gen','Generate 100','Add 100 random students with full roll data?',doGen100)">Gen 100</button>
+    <button class="btn dan" onclick="cfm('wipe','⚠ Demo Wipe','PERMANENTLY delete all data? Cannot be undone.',doDemoWipe)">Demo Wipe</button>
+    <button class="btn" onclick="cfm('res','Demo Restore','Reload factory demo data replacing current data?',doDemoRestore)">Demo Restore</button>
+  </div>
+  <div class="mswrap" id="mscont"></div>
+</div>
+<!-- MANAGEMENT -->
+<div class="tp" id="tp-management">
+  <div class="stabs">
+    <button class="stab on" onclick="goST('students')">Students</button>
+    <button class="stab" onclick="goST('tutors')">Tutors</button>
+    <button class="stab" onclick="goST('mclasses')">Classes</button>
+  </div>
+  <div class="spane on" id="sp-students">
+    <div class="tb">
+      <input type="text" id="ss-q" placeholder="Search…" oninput="renderMStu()">
+      <select id="ss-lv" onchange="renderMStu()"><option value="">All Levels</option></select>
+      <select id="ss-dy" onchange="renderMStu()"><option value="">All Days</option></select>
+      <select id="ss-cl" onchange="renderMStu()"><option value="">All Classes</option></select>
+      <div class="tspc"></div>
+      <span class="sumbadge" id="ss-sum"></span>
+      <button class="btn pri" onclick="openAddStu()">+ Add Student</button>
+    </div>
+    <div class="tblwrap"><table class="gtbl">
+      <thead><tr>
+        <th onclick="sortStu('name')">Name ↕</th>
+        <th onclick="sortStu('level')">Level ↕</th>
+        <th>Classes</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="stbody"></tbody>
+    </table></div>
+  </div>
+  <div class="spane" id="sp-tutors">
+    <div class="tb">
+      <select id="st-sb" onchange="renderMTut()"><option value="">All Subjects</option></select>
+      <select id="st-dy" onchange="renderMTut()"><option value="">All Days</option></select>
+      <div class="tspc"></div>
+      <button class="btn pri" onclick="openAddTut()">+ Add Tutor</button>
+    </div>
+    <div class="tblwrap"><table class="gtbl">
+      <thead><tr><th>Name</th><th>Subjects</th><th>Classes</th><th>Actions</th></tr></thead>
+      <tbody id="ttbody"></tbody>
+    </table></div>
+  </div>
+  <div class="spane" id="sp-mclasses">
+    <div class="tb">
+      <select id="sc-dy" onchange="renderMCls()"><option value="">All Days</option></select>
+      <select id="sc-lv" onchange="renderMCls()"><option value="">All Levels</option></select>
+      <select id="sc-tr" onchange="renderMCls()"><option value="">All Tutors</option></select>
+      <div class="tspc"></div>
+      <button class="btn pri" onclick="openAddCls()">+ Add Class</button>
+    </div>
+    <div class="tblwrap"><table class="gtbl">
+      <thead><tr>
+        <th onclick="sortCls('day')">Day ↕</th>
+        <th onclick="sortCls('subject')">Subject ↕</th>
+        <th>Level</th><th>Time</th><th>Room</th><th>Tutor</th><th>Students</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="ctbody"></tbody>
+    </table></div>
+  </div>
+</div>
+<!-- PROMOTION -->
+<div class="tp" id="tp-promotion">
+  <div class="stitle">Bulk Promotion</div>
+  <div class="pgrades" id="pgrades"></div>
+  <div style="display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap">
+    <button class="btn pri" onclick="promoSel()">Promote Selected</button>
+    <button class="btn suc" onclick="cfm('pa','Promote All Up','Move all students up one level?',promoAll)">Promote All Up</button>
+    <button class="btn wrn" onclick="cfm('da','Demote All Down','Move all students down one level?',demoteAll)">Demote All Down</button>
+  </div>
+  <div class="stitle">Promotion Log</div>
+  <div class="plog" id="plog"><div class="empty">No promotions yet</div></div>
+</div>
+<!-- WEEK MGMT -->
+<div class="tp" id="tp-weekmgmt">
+  <div class="wmgrid">
+    <div class="wmi"><label>Year</label><input type="number" id="wm-y" min="2020" max="2040"></div>
+    <div class="wmi"><label>Term</label><select id="wm-tm"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+    <div class="wmi"><label>Current Week</label><select id="wm-wk"></select></div>
+  </div>
+  <div style="display:flex;gap:7px;margin-bottom:18px">
+    <button class="btn pri" onclick="saveWM()">Save</button>
+    <button class="btn wrn" onclick="cfm('aw','Advance Week','Move to the next week?',advWk)">Advance Week</button>
+  </div>
+  <div class="stitle">Lock / Unlock Weeks</div>
+  <div class="wklocks" id="wklocks"></div>
+  <div id="l6ind" style="margin-top:14px"></div>
+</div>
+<!-- HISTORY -->
+<div class="tp" id="tp-history">
+  <div class="tb">
+    <select id="hs-s" onchange="renderHist()"><option value="">Select student…</option></select>
+    <select id="hs-term" onchange="renderHist()"><option value="current">Current Term</option><option value="all">All Terms (from log)</option></select>
+    <div class="tspc"></div>
+    <button class="btn suc" onclick="expHistCSV()">Export CSV</button>
+  </div>
+  <div id="histcont"></div>
+</div>
+<!-- REPORTS -->
+<div class="tp" id="tp-reports">
+  <div class="tb">
+    <select id="rp-type" onchange="renderReport()">
+      <option value="tutor">Tutor Report</option>
+      <option value="class">Class Report</option>
+      <option value="student">Student Report</option>
+    </select>
+    <select id="rp-tutor" onchange="renderReport()"><option value="">All Tutors</option></select>
+    <select id="rp-cls" onchange="renderReport()"><option value="">All Classes</option></select>
+    <select id="rp-wk" onchange="renderReport()"><option value="">All Weeks</option></select>
+    <div class="tspc"></div>
+    <button class="btn suc" onclick="exportReportCSV()">Export CSV</button>
+    <button class="print-btn" onclick="window.print()">🖨 Print</button>
+  </div>
+  <div id="rp-cont"></div>
+</div>
+<!-- HELP -->
+<div class="tp" id="tp-help"><div id="helpcont"></div></div>
+</div>
+<!-- MODAL -->
+<div class="overlay" id="modal" style="display:none" onclick="if(event.target===this)closeM()">
+  <div class="modal">
+    <h3 id="mtitle"></h3>
+    <div id="mform"></div>
+    <div class="mp" id="mmsg"></div>
+    <div class="macts" id="macts"></div>
+  </div>
+</div>
+<div class="ls-warn" id="ls-warn">⚠️ Storage nearly full — consider exporting data or running Demo Wipe</div>
+<div class="narea" id="narea"></div>
+<div class="ppanel" id="ppanel">
+  <h4>⚡ Admin Pings</h4>
+  <div id="plist"></div>
+</div>
+<script>
+const DAYS_ALL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DAYS_NORM=['Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAYS_WARN=['Monday','Sunday'];
+const LEVELS=['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12'];
+const ROOMS=['R101','R102','R103','R104','R201','R202','R203','Library','Lab A','Lab B'];
+const HWO=['H','P','N'];
+const REASONS=['Trial Student','Difficulty With Topic','Time Management Issues','Was Absent','Misunderstanding of Homework'];
+const PARTO=['E','S','B','N'];
+const UNDO=['Y','N','P'];
+const SCODES={'M':'Mathematics','E':'English','S':'Science','T.S':'Thinking Skills','W':'Writing','M-Std':'Maths Standard','M-Adv':'Maths Advanced','M-Ext1':'Maths Ext 1','E-Std':'English Standard','E-Adv':'English Advanced','E-Ext1':'English Ext 1'};
+const PW={Manager:'manager123',Admin:'admin123'};
+
+function subjsForLevel(lvl,term){
+  const t=term||ST.settings.term;
+  const n=parseInt(lvl.replace('L',''));
+  if(n<=2)return['M','E'];
+  if(n<=5)return['M','E','T.S','W'];
+  if(n===6){if(t===5)return['M','E','T.S','S','W'];return['M','E','T.S','W'];}
+  if(n<=10){if(n===10&&(t===6||t===7))return['M','E'];return['M','E','S'];}
+  return['M-Std','M-Adv','M-Ext1','E-Std','E-Adv','E-Ext1','Custom'];
+}
+function sl(code){return SCODES[code]||code;}
+function l6phase(w){return w<=5?'T.S':'S';}
+function isAdmin(){return CU&&(CU.role==='Manager'||CU.role==='Admin');}
+function isLocked(w){return w<ST.settings.currentWeek||ST.lockedWeeks.includes(w);}
+
+// STATE
+let ST={settings:{year:2026,term:1,currentWeek:3},tutors:[],students:[],classes:[],rolls:{},followUps:[],pings:[],lockedWeeks:[1,2],promoLog:[],sessionNotes:{}};
+let CU=null,curCls=null,lastAct=null;
+let stuSort='name',stuDir=1,clsSort='day',clsDir=1;
+
+function loadST(){try{const s=localStorage.getItem('jac3');if(s)ST=JSON.parse(s);}catch(e){}if(!ST.tutors||!ST.tutors.length)factory();}
+function saveST(){localStorage.setItem('jac3',JSON.stringify(ST));}
+
+function factory(){
+  ST.tutors=[
+    {id:'t1',name:'Sarah Chen',subjects:['M','S'],password:'tutor123'},
+    {id:'t2',name:'James Park',subjects:['E','W'],password:'tutor123'},
+    {id:'t3',name:'Maria Santos',subjects:['M','T.S'],password:'tutor123'},
+    {id:'t4',name:'Tom Wright',subjects:['E','S'],password:'tutor123'}
+  ];
+  const FN=['Alex','Jordan','Sam','Taylor','Morgan','Riley','Casey','Blake','Drew','Avery','Quinn','Peyton','Logan','Skyler','Cameron','Reese','Harper','Emerson','Parker','Finley'];
+  const LN=['Smith','Johnson','Williams','Brown','Jones','Garcia','Miller','Davis','Wilson','Moore','Anderson','Taylor','Thomas','Jackson','White','Harris'];
+  ST.students=[];
+  let sid=1;
+  [[2,'L1'],[2,'L2'],[2,'L3'],[2,'L4'],[2,'L5'],[2,'L6'],[2,'L7'],[2,'L8'],[2,'L9'],[2,'L10'],[2,'L11'],[2,'L12']].forEach(([cnt,lv])=>{
+    for(let i=0;i<cnt;i++){ST.students.push({id:'s'+sid,name:FN[sid%FN.length]+' '+LN[Math.floor(sid/2)%LN.length],level:lv,status:'active'});sid++;}
+  });
+  const specs=[
+    {day:'Tuesday',level:'L1',subject:'M',time:'9:00-10:00',room:'R101',tutorId:'t3'},
+    {day:'Tuesday',level:'L1',subject:'E',time:'10:00-11:00',room:'R102',tutorId:'t2'},
+    {day:'Wednesday',level:'L2',subject:'M',time:'9:00-10:00',room:'R101',tutorId:'t3'},
+    {day:'Wednesday',level:'L2',subject:'E',time:'10:00-11:00',room:'R102',tutorId:'t2'},
+    {day:'Tuesday',level:'L3',subject:'M',time:'11:00-12:00',room:'R103',tutorId:'t1'},
+    {day:'Tuesday',level:'L3',subject:'T.S',time:'13:00-14:00',room:'R104',tutorId:'t3'},
+    {day:'Thursday',level:'L4',subject:'M',time:'9:00-10:00',room:'R101',tutorId:'t1'},
+    {day:'Thursday',level:'L4',subject:'E',time:'10:00-11:00',room:'R102',tutorId:'t2'},
+    {day:'Friday',level:'L5',subject:'M',time:'9:00-10:00',room:'R103',tutorId:'t3'},
+    {day:'Friday',level:'L5',subject:'T.S',time:'10:00-11:00',room:'R104',tutorId:'t3'},
+    {day:'Saturday',level:'L6',subject:'M',time:'9:00-10:00',room:'R101',tutorId:'t1'},
+    {day:'Saturday',level:'L6',subject:'T.S',time:'10:00-11:00',room:'R104',tutorId:'t3'},
+    {day:'Tuesday',level:'L7',subject:'M',time:'15:00-16:00',room:'R201',tutorId:'t1'},
+    {day:'Tuesday',level:'L7',subject:'E',time:'16:00-17:00',room:'R202',tutorId:'t4'},
+    {day:'Wednesday',level:'L8',subject:'M',time:'15:00-16:00',room:'R201',tutorId:'t1'},
+    {day:'Wednesday',level:'L8',subject:'S',time:'16:00-17:00',room:'Lab A',tutorId:'t4'},
+    {day:'Thursday',level:'L9',subject:'M',time:'15:00-16:00',room:'R201',tutorId:'t3'},
+    {day:'Thursday',level:'L9',subject:'E',time:'16:00-17:00',room:'R202',tutorId:'t2'},
+    {day:'Friday',level:'L10',subject:'M',time:'15:00-16:00',room:'R201',tutorId:'t1'},
+    {day:'Friday',level:'L10',subject:'S',time:'16:00-17:00',room:'Lab B',tutorId:'t4'},
+    {day:'Saturday',level:'L11',subject:'M-Adv',time:'11:00-12:00',room:'R201',tutorId:'t1'},
+    {day:'Saturday',level:'L11',subject:'E-Std',time:'13:00-14:00',room:'R202',tutorId:'t2'},
+    {day:'Saturday',level:'L12',subject:'M-Ext1',time:'9:00-10:00',room:'R203',tutorId:'t1'},
+    {day:'Saturday',level:'L12',subject:'E-Adv',time:'10:00-11:00',room:'R202',tutorId:'t4'}
+  ];
+  ST.classes=[];let cid=1;
+  specs.forEach(sp=>{
+    const c={id:'c'+cid++,...sp,studentIds:[],omitted:false};
+    c.studentIds=ST.students.filter(s=>s.level===sp.level).map(s=>s.id);
+    ST.classes.push(c);
+  });
+  ST.rolls={};ST.followUps=[];ST.pings=[];ST.lockedWeeks=[1,2];ST.promoLog=[];
+  ST.sessionNotes={};
+  const sampleNotes=['Class engaged well. Covered quadratics — most students grasped factoring. Alex needs extra practice with negatives.','Comprehension on persuasive texts. Strong analytical responses overall. Recommend more timed practice.','Thinking skills puzzle session — excellent group dynamic. Suggest harder problems next session.','Past paper review Q3. Common working error addressed on board. Revisit next week.'];
+  ST.classes.slice(0,4).forEach((c,i)=>{ST.sessionNotes[c.id+'_3']={tutorId:c.tutorId,note:sampleNotes[i],ts:Date.now()-86400000*(3-i),classId:c.id,week:3};});
+  ST.settings={year:2026,term:1,currentWeek:3};
+  // seed weeks 1-2 with roll data
+  ST.students.forEach(s=>{
+    ST.classes.filter(c=>c.studentIds.includes(s.id)).forEach(cls=>{
+      for(let w=1;w<=2;w++){
+        const rk=cls.id+'_'+w;
+        if(!ST.rolls[rk])ST.rolls[rk]={};
+        ST.rolls[rk][s.id]={hw:HWO[Math.floor(Math.random()*3)],participation:PARTO[Math.floor(Math.random()*4)],attentiveness:PARTO[Math.floor(Math.random()*4)],understood:UNDO[Math.floor(Math.random()*3)],concern:Math.random()<.05?'Y':'N'};
+      }
+    });
+  });
+  saveST();
+}
+
+// AUTH
+function onRS(){
+  const r=document.getElementById('lr').value,tg=document.getElementById('tgrp');
+  if(r==='Tutor'){tg.style.display='block';document.getElementById('lt').innerHTML='<option value="">Select tutor…</option>'+ST.tutors.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');}
+  else tg.style.display='none';
+}
+function doLogin(){
+  const role=document.getElementById('lr').value,pw=document.getElementById('lpw').value,err=document.getElementById('lerr');
+  err.style.display='none';
+  if(!role){err.textContent='Please select a role.';err.style.display='block';return;}
+  if(role==='Tutor'){
+    const tid=document.getElementById('lt').value;
+    if(!tid){err.textContent='Select a tutor.';err.style.display='block';return;}
+    const t=ST.tutors.find(x=>x.id===tid);
+    if(!t||pw!==(t.password||'tutor123')){err.textContent='Invalid password.';err.style.display='block';return;}
+    CU={role:'Tutor',name:t.name,tutorId:t.id};
+  } else {
+    if(pw!==PW[role]){err.textContent='Invalid password.';err.style.display='block';return;}
+    CU={role,name:role};
+  }
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  initApp();
+}
+function doLogout(){CU=null;document.getElementById('login-screen').style.display='flex';document.getElementById('app').style.display='none';document.getElementById('lpw').value='';document.getElementById('lr').value='';document.getElementById('tgrp').style.display='none';}
+
+function initApp(){
+  document.getElementById('huname').textContent=CU.name;
+  const rb=document.getElementById('hrbadge');rb.textContent=CU.role;rb.className='rbadge '+CU.role;
+  document.querySelectorAll('.adm').forEach(el=>el.style.display=isAdmin()?'block':'none');
+  // week dropdowns
+  ['hwk','cl-wk','wm-wk'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.innerHTML='';for(let i=1;i<=10;i++)el.innerHTML+=`<option value="${i}">Week ${i}</option>`;});
+  syncHdr();popFilters();renderCls();renderHelp();setupWkLocks();renderNotes();
+  if(isAdmin()){renderMS();renderMgmtAll();renderPGrades();renderPLog();const u=ST.pings.filter(p=>!p.resolved).length;if(u){document.getElementById('ppanel').style.display='block';renderPFeed();}}
+  popHistStu();
+  document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='s'){e.preventDefault();if(document.getElementById('tp-roll').classList.contains('on'))saveRoll();}});
+
+  // Flush auto-save and warn on page unload
+  window.addEventListener('beforeunload', e => {
+    if (_autoSaveTimer) { clearTimeout(_autoSaveTimer); _autoSaveTimer = null; saveST(); }
+    if (rollDirty) {
+      e.preventDefault();
+      e.returnValue = 'You have unsaved roll changes. Are you sure you want to leave?';
+      return e.returnValue;
+    }
+  });
+
+  // Save on tab/visibility change (mobile switching apps, tab switch)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (_autoSaveTimer) { clearTimeout(_autoSaveTimer); _autoSaveTimer = null; }
+      saveST();
+    }
+  });
+
+  // Save on page hide (iOS Safari fires this instead of beforeunload)
+  window.addEventListener('pagehide', () => {
+    if (_autoSaveTimer) { clearTimeout(_autoSaveTimer); _autoSaveTimer = null; }
+    saveST();
+  });
+}
+function syncHdr(){
+  document.getElementById('hy').value=ST.settings.year;
+  document.getElementById('htm').value=ST.settings.term;
+  document.getElementById('hwk').value=ST.settings.currentWeek;
+  document.getElementById('cl-wk').value=ST.settings.currentWeek;
+  const wmy=document.getElementById('wm-y');if(wmy){wmy.value=ST.settings.year;document.getElementById('wm-tm').value=ST.settings.term;document.getElementById('wm-wk').value=ST.settings.currentWeek;}
+}
+function saveSets(){ST.settings.year=parseInt(document.getElementById('hy').value);ST.settings.term=parseInt(document.getElementById('htm').value);ST.settings.currentWeek=parseInt(document.getElementById('hwk').value);saveST();renderCls();}
+
+function popFilters(){
+  [['cl-lv',LEVELS],['ms-lv',LEVELS],['ss-lv',LEVELS],['sc-lv',LEVELS],['nr-l',LEVELS]].forEach(([id,arr])=>{const el=document.getElementById(id);if(!el||el.options.length>1)return;arr.forEach(v=>{const o=mkOpt(v,v);el.appendChild(o);});});
+  [['ms-dy',DAYS_ALL],['ss-dy',DAYS_ALL],['sc-dy',DAYS_ALL],['st-dy',DAYS_ALL]].forEach(([id,arr])=>{const el=document.getElementById(id);if(!el||el.options.length>1)return;arr.forEach(v=>{const o=mkOpt(v,v);el.appendChild(o);});});
+  [['ms-tr',ST.tutors],['sc-tr',ST.tutors],['nr-t',ST.tutors]].forEach(([id,arr])=>{const el=document.getElementById(id);if(!el)return;el.innerHTML='<option value="">All Tutors</option>';arr.forEach(t=>{const o=mkOpt(t.name,t.id);el.appendChild(o);});});
+  const stsbEl=document.getElementById('st-sb');if(stsbEl&&stsbEl.options.length<=1)Object.entries(SCODES).forEach(([k,v])=>{const o=mkOpt(v,k);stsbEl.appendChild(o);});
+  const nrc=document.getElementById('nr-c');if(nrc){nrc.innerHTML='<option value="">All Classes</option>';ST.classes.forEach(c=>{const o=mkOpt(`${c.day} ${c.subject} (${c.level})`,c.id);nrc.appendChild(o);});}
+  const nrw=document.getElementById('nr-w');if(nrw&&nrw.options.length<=1)for(let i=1;i<=10;i++)nrw.innerHTML+=`<option value="${i}">Week ${i}</option>`;
+  const sscl=document.getElementById('ss-cl');if(sscl){sscl.innerHTML='<option value="">All Classes</option>';ST.classes.forEach(c=>{const o=mkOpt(`${c.day} ${c.subject} (${c.level})`,c.id);sscl.appendChild(o);});}
+}
+
+// TABS
+let curTab='classes';
+function goTab(name){
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.tp').forEach(p=>p.classList.remove('on'));
+  document.getElementById('mt-'+name).classList.add('on');
+  document.getElementById('tp-'+name).classList.add('on');
+  curTab=name;
+  document.getElementById('btnback').style.display=name==='roll'?'flex':'none';
+  if(name==='mastersheet')renderMS();
+  if(name==='management')renderMgmtAll();
+  if(name==='history'){popHistStu();renderHist();}
+  if(name==='notes')renderNotes();
+  if(name==='promotion'){renderPGrades();renderPLog();}
+}
+function goBack(){goTab('classes');curCls=null;}
+function goST(name){
+  document.querySelectorAll('.stab').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.spane').forEach(p=>p.classList.remove('on'));
+  const btn=Array.from(document.querySelectorAll('.stab')).find(b=>b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+name+"'"));
+  if(btn)btn.classList.add('on');
+  const pane=document.getElementById('sp-'+name);if(pane)pane.classList.add('on');
+}
+
+// CLASSES TAB
+let dayCol={};
+function renderCls(){
+  const lf=document.getElementById('cl-lv').value,wk=parseInt(document.getElementById('cl-wk').value)||ST.settings.currentWeek,showOm=document.getElementById('cl-om').checked,cont=document.getElementById('clscont');
+  cont.innerHTML='';
+  DAYS_ALL.forEach(day=>{
+    let cls=ST.classes.filter(c=>c.day===day);
+    if(lf)cls=cls.filter(c=>c.level===lf);
+    if(!showOm)cls=cls.filter(c=>!c.omitted);
+    if(CU.role==='Tutor')cls=cls.filter(c=>c.tutorId===CU.tutorId);
+    if(!cls.length)return;
+    const col=dayCol[day];
+    const block=document.createElement('div');block.className='dayblock';
+    block.innerHTML=`<div class="dayhdr" onclick="togDay('${day}')"><span class="daylbl">${day}</span><span class="dayct">${cls.length}</span>${DAYS_WARN.includes(day)?'<span style="font-size:10px;color:var(--yellow);margin-left:4px">⚠ Unusual day</span>':''}<span class="dayarr${col?' col':''}">▾</span></div><div id="dc-${day}" style="${col?'display:none':''}"><div class="daycards">${cls.map(c=>{
+      const tutor=ST.tutors.find(t=>t.id===c.tutorId),rk=c.id+'_'+wk,roll=ST.rolls[rk]||{};
+      const done=c.studentIds.length>0&&c.studentIds.filter(s=>roll[s]&&roll[s].hw).length>=c.studentIds.length;
+      const isL6T5=c.level==='L6'&&ST.settings.term===5&&(c.subject==='T.S'||c.subject==='S');
+      const phase=isL6T5?l6phase(wk):null;
+      const disp=isL6T5?phase:c.subject;
+      return `<div class="ccard${c.omitted?' omit':''}" onclick="openRoll('${c.id}')"><div class="ccard-lv">${c.level}</div><div class="ccard-sj"><span class="tt" data-t="${sl(disp)}">${disp}</span>${phase?`<span class="badge ${phase==='T.S'?'b-pts':'b-psc'}">${phase==='T.S'?'T.S Phase':'Sci Phase'}</span>`:''}</div><div class="ccard-mt"><span>${c.time}</span><span>${c.room}</span></div><div class="ccard-ft"><span class="ccard-tr">${tutor?tutor.name:'—'}</span><span style="font-size:10px;color:var(--text3)">${c.studentIds.length}</span><span class="badge ${done?'b-done':'b-pend'}">${done?'Done':'Pending'}</span></div></div>`;
+    }).join('')}</div></div>`;
+    cont.appendChild(block);
+  });
+  if(!cont.innerHTML)cont.innerHTML='<div class="empty">No classes found</div>';
+}
+function togDay(d){dayCol[d]=!dayCol[d];renderCls();}
+function togDays(open){DAYS_ALL.forEach(d=>dayCol[d]=!open);renderCls();}
+function jumpCW(){document.getElementById('cl-wk').value=ST.settings.currentWeek;renderCls();}
+
+// ROLL TAB
+function openRoll(cid){
+  curCls=cid;
+  const cls=ST.classes.find(c=>c.id===cid);if(!cls)return;
+  goTab('roll');
+  document.getElementById('mt-roll').style.display='block';
+  const isL6T5=cls.level==='L6'&&ST.settings.term===5;
+  const disp=isL6T5?l6phase(ST.settings.currentWeek):cls.subject;
+  document.getElementById('rtitle').textContent=sl(disp)+' — '+cls.level;
+  document.getElementById('rsub').textContent=cls.day+' · '+cls.time+' · '+cls.room;
+  const ws=document.getElementById('rwk');ws.innerHTML='';
+  for(let i=1;i<=10;i++)ws.innerHTML+=`<option value="${i}"${i===ST.settings.currentWeek?' selected':''}>Week ${i}</option>`;
+  loadRoll();
+}
+function loadRoll(){
+  const cls=ST.classes.find(c=>c.id===curCls);if(!cls)return;
+  const wk=parseInt(document.getElementById('rwk').value);
+  const locked=isLocked(wk)&&!isAdmin();
+  document.getElementById('rlocked').style.display=locked?'inline':'none';
+  // followups
+  const fus=ST.followUps.filter(f=>f.classId===curCls&&f.week===wk&&!f.resolved);
+  const fub=document.getElementById('rfubanner');
+  fub.innerHTML=(fus.length?`<div class="fubanner">⚠️ Follow-ups this week: ${fus.map(f=>{const s=ST.students.find(x=>x.id===f.studentId);return'<strong>'+(s?s.name:'?')+'</strong>: '+f.note;}).join(' · ')}</div>`:'')+
+    (cls.level==='L6'&&ST.settings.term===5?`<div class="phasewarn">📐 L6 Term 5 — Week ${wk}: <strong>${l6phase(wk)==='T.S'?'Thinking Skills Phase (W1–5)':'Science Phase (W6–10)'}</strong></div>`:'');
+  const rk=cls.id+'_'+wk,roll=ST.rolls[rk]||{},sn=ST.sessionNotes[rk]||{};
+  const dis=locked?'disabled':'';
+  document.getElementById('rbody').innerHTML=cls.studentIds.map(sid=>{
+    const stu=ST.students.find(s=>s.id===sid);if(!stu)return'';
+    const r=roll[sid]||{};
+    const hasFU=ST.followUps.some(f=>f.studentId===sid&&f.classId===curCls&&f.week<=wk&&!f.resolved);
+    let prevFB='';if(wk>1){const prk=cls.id+'_'+(wk-1);if(ST.rolls[prk]&&ST.rolls[prk][sid])prevFB=ST.rolls[prk][sid].notes||'';}
+    const isConcern=r.concern==='Y';
+    return `<tr class="${isConcern?'crow':''}">
+      <td class="scell"><div class="sn">${stu.name}</div><div class="ssb">${stu.level} · ${stu.id}</div>${hasFU?'<span class="fubadge">Follow-up</span>':''}</td>
+      <td><select ${dis} onchange="hwChg('${sid}',this)"><option value="">—</option>${HWO.map(o=>`<option${r.hw===o?' selected':''}>${o}</option>`).join('')}</select></td>
+      <td><select ${dis} id="rs-${sid}" style="display:${r.hw==='P'||r.hw==='N'?'block':'none'}" onchange="sf('${sid}','reason',this.value)"><option value="">—</option>${REASONS.map(o=>`<option${r.reason===o?' selected':''}>${o}</option>`).join('')}</select></td>
+      <td><textarea ${dis} style="width:105px" onblur="sf('${sid}','lastFeedback',this.value)">${prevFB||r.lastFeedback||''}</textarea></td>
+      <td><textarea ${dis} style="width:105px" onblur="sf('${sid}','hwSet',this.value)">${r.hwSet||''}</textarea></td>
+      <td><select ${dis} onchange="sf('${sid}','participation',this.value)"><option value="">—</option>${PARTO.map(o=>`<option${r.participation===o?' selected':''}>${o}</option>`).join('')}</select></td>
+      <td><select ${dis} onchange="sf('${sid}','attentiveness',this.value)"><option value="">—</option>${PARTO.map(o=>`<option${r.attentiveness===o?' selected':''}>${o}</option>`).join('')}</select></td>
+      <td><select ${dis} onchange="sf('${sid}','understood',this.value)"><option value="">—</option>${UNDO.map(o=>`<option${r.understood===o?' selected':''}>${o}</option>`).join('')}</select></td>
+      <td><select ${dis} onchange="concChg('${sid}',this)"><option value="">—</option><option${r.concern==='Y'?' selected':''}>Y</option><option${r.concern==='N'?' selected':''}>N</option></select></td>
+      <td><textarea ${dis} style="width:110px" onblur="sfDate('${sid}','notes',this.value)">${r.notes||''}</textarea></td>
+      <td><textarea ${dis} style="width:110px" onblur="saveClsNote(this.value)">${r.classNotes||''}</textarea></td>
+      <td><textarea style="width:120px" onblur="saveSessNote(this.value)">${sn.note||''}</textarea></td>
+    </tr>`;
+  }).join('');
+}
+function hwChg(sid,sel){sf(sid,'hw',sel.value);const rd=document.getElementById('rs-'+sid);if(rd)rd.style.display=(sel.value==='P'||sel.value==='N')?'block':'none';}
+function sf(sid,field,val){const wk=parseInt(document.getElementById('rwk').value),rk=curCls+'_'+wk;if(!ST.rolls[rk])ST.rolls[rk]={};if(!ST.rolls[rk][sid])ST.rolls[rk][sid]={};ST.rolls[rk][sid][field]=val;}
+function sfDate(sid,field,val){if(val&&!val.startsWith('[')){const d=new Date().toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'numeric'});val='['+d+'] '+val;}sf(sid,field,val);}
+function saveClsNote(val){const wk=parseInt(document.getElementById('rwk').value),rk=curCls+'_'+wk,cls=ST.classes.find(c=>c.id===curCls);if(!ST.rolls[rk])ST.rolls[rk]={};if(cls)cls.studentIds.forEach(sid=>{if(!ST.rolls[rk][sid])ST.rolls[rk][sid]={};ST.rolls[rk][sid].classNotes=val;});}
+function saveSessNote(val){const wk=parseInt(document.getElementById('rwk').value),rk=curCls+'_'+wk;if(!ST.sessionNotes[rk])ST.sessionNotes[rk]={};Object.assign(ST.sessionNotes[rk],{note:val,tutorId:CU.tutorId||CU.role,classId:curCls,week:wk,ts:Date.now()});}
+function concChg(sid,sel){sf(sid,'concern',sel.value);const tr=sel.closest('tr');if(sel.value==='Y'){tr.className='crow';autoPing(sid);createFU(sid);}else tr.className='';}
+function autoPing(sid){const stu=ST.students.find(s=>s.id===sid),wk=parseInt(document.getElementById('rwk').value);ST.pings.push({from:CU.name,msg:'Concern: '+(stu?stu.name:sid)+' — Week '+wk,ts:Date.now(),resolved:false});saveST();if(isAdmin()){document.getElementById('ppanel').style.display='block';renderPFeed();}notif('Concern flagged — Admin pinged','inf');}
+function createFU(sid){const wk=parseInt(document.getElementById('rwk').value);ST.followUps.push({studentId:sid,classId:curCls,week:Math.min(wk+1,10),note:'Concern from Week '+wk,resolved:false});saveST();}
+function saveRoll(){const wk=parseInt(document.getElementById('rwk').value);if(isLocked(wk)&&!isAdmin()){notif('This week is locked','err');return;}cfm('sr','Save Roll','Save roll for Week '+wk+'?',()=>{saveST();const si=document.getElementById('sind');si.className='sind on';setTimeout(()=>si.className='sind',2000);notif('Roll saved','suc');renderCls();closeM();});}
+function notifyOfc(){ST.pings.push({from:CU.name,msg:'Office notification from '+CU.name,ts:Date.now(),resolved:false,type:'office'});saveST();notif('Office notified','suc');}
+function pingAdm(){ST.pings.push({from:CU.name,msg:'Manual ping from '+CU.name,ts:Date.now(),resolved:false});saveST();notif('Admin pinged','inf');if(isAdmin()){document.getElementById('ppanel').style.display='block';renderPFeed();}}
+
+// NOTES REVIEW
+function renderNotes(){
+  const tf=document.getElementById('nr-t')?.value,cf=document.getElementById('nr-c')?.value,wf=document.getElementById('nr-w')?.value,lf=document.getElementById('nr-l')?.value,cont=document.getElementById('ncont');
+  if(!cont)return;
+  let entries=[];
+  Object.entries(ST.sessionNotes).forEach(([rk,sn])=>{
+    if(!sn||!sn.note||!sn.note.trim())return;
+    const cls=ST.classes.find(c=>c.id===sn.classId);if(!cls)return;
+    if(CU.role==='Tutor'&&sn.tutorId!==CU.tutorId)return;
+    if(tf&&sn.tutorId!==tf)return;if(cf&&sn.classId!==cf)return;if(wf&&String(sn.week)!==wf)return;if(lf&&cls.level!==lf)return;
+    const tutor=ST.tutors.find(t=>t.id===sn.tutorId);
+    const disp=cls.level==='L6'&&ST.settings.term===5?l6phase(sn.week):cls.subject;
+    entries.push({...sn,cls,tutor,disp});
+  });
+  entries.sort((a,b)=>b.ts-a.ts);
+  if(!entries.length){cont.innerHTML='<div class="empty">No session notes found</div>';return;}
+  cont.innerHTML=entries.map(e=>{
+    const dt=new Date(e.ts).toLocaleString('en-AU',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    return `<div class="ncard"><div class="ncard-hdr"><span class="nauthor">${e.tutor?e.tutor.name:'Unknown'}</span><span class="badge b-act tt" data-t="${sl(e.disp)}">${e.disp}</span><span class="badge b-ina">${e.cls.level}</span><span class="nmeta">${e.cls.day} · Week ${e.week} · ${dt}</span></div><div class="nbody">${e.note}</div></div>`;
+  }).join('');
+}
+
+// MASTERSHEET
+function renderMS(){
+  const lf=document.getElementById('ms-lv')?.value,df=document.getElementById('ms-dy')?.value,tf=document.getElementById('ms-tr')?.value;
+  let studs=[...ST.students].filter(s=>s.status!=='inactive');
+  if(lf)studs=studs.filter(s=>s.level===lf);
+  let cf=[...ST.classes];if(df)cf=cf.filter(c=>c.day===df);if(tf)cf=cf.filter(c=>c.tutorId===tf);
+  if(df||tf){const ids=new Set(cf.flatMap(c=>c.studentIds));studs=studs.filter(s=>ids.has(s.id));}
+  const cont=document.getElementById('mscont');
+  if(!studs.length){cont.innerHTML='<div class="empty">No students found</div>';return;}
+  const cw=ST.settings.currentWeek;
+  let html=`<table class="mstbl"><thead><tr><th class="sc">Student</th><th class="sc2">Lvl</th><th class="sc3">Classes</th>`;
+  for(let w=1;w<=10;w++)html+=`<th class="${w===cw?'cwk':''}">W${w}</th>`;
+  html+='</tr></thead><tbody>';
+  studs.forEach(s=>{
+    const sc=ST.classes.filter(c=>c.studentIds.includes(s.id));
+    html+=`<tr><td class="sc"><strong>${s.name}</strong></td><td class="sc2" style="font-family:var(--mono)">${s.level}</td><td class="sc3" style="font-size:10px;color:var(--text2)">${sc.map(c=>c.subject).join(', ')||'—'}</td>`;
+    for(let w=1;w<=10;w++){
+      let hw='';const pri={N:3,P:2,H:1};
+      sc.forEach(c=>{const rk=c.id+'_'+w,h=ST.rolls[rk]&&ST.rolls[rk][s.id]?ST.rolls[rk][s.id].hw:'';if(h&&(!hw||(pri[h]||0)>(pri[hw]||0)))hw=h;});
+      html+=`<td class="${hw?'hw'+hw:'hwe'} ${w===cw?'cwk':''}">${hw||'·'}</td>`;
+    }
+    html+='</tr>';
+  });
+  cont.innerHTML=html+'</tbody></table>';
+}
+
+function expCSV(){
+  let csv='Student,Level,ID,Classes';for(let w=1;w<=10;w++)csv+=`,Week ${w}`;csv+='\n';
+  ST.students.forEach(s=>{
+    const sc=ST.classes.filter(c=>c.studentIds.includes(s.id));
+    csv+=`"${s.name}",${s.level},${s.id},"${sc.map(c=>c.subject).join(';')}"`;
+    for(let w=1;w<=10;w++){let hw='';sc.forEach(c=>{const h=ST.rolls[c.id+'_'+w]?.[s.id]?.hw||'';if(h&&!hw)hw=h;});csv+=`,${hw}`;}
+    csv+='\n';
+  });
+  dlFile('mastersheet.csv',csv,'text/csv');notif('CSV exported','suc');
+}
+function expHistCSV(){
+  const sid=document.getElementById('hs-s').value;if(!sid){notif('Select a student','err');return;}
+  const stu=ST.students.find(s=>s.id===sid),cls=ST.classes.find(c=>c.studentIds.includes(sid));
+  let csv='Week,Subject,HW,Reason,Participation,Attentiveness,Understood,Concern,Notes\n';
+  for(let w=1;w<=10;w++){const r=cls?ST.rolls[cls.id+'_'+w]?.[sid]||{}:{};csv+=`${w},"${cls?cls.subject:''}","${r.hw||''}","${r.reason||''}","${r.participation||''}","${r.attentiveness||''}","${r.understood||''}","${r.concern||''}","${(r.notes||'').replace(/"/g,"'")}"\n`;}
+  dlFile('history_'+(stu?stu.name:'student').replace(/ /g,'_')+'.csv',csv,'text/csv');notif('History exported','suc');
+}
+function dlFile(n,c,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();}
+
+// STRESS TEST & GEN 100
+function doStress(){
+  ST.students.forEach(s=>ST.classes.filter(c=>c.studentIds.includes(s.id)).forEach(cls=>{
+    for(let w=1;w<=10;w++){const rk=cls.id+'_'+w;if(!ST.rolls[rk])ST.rolls[rk]={};ST.rolls[rk][s.id]={hw:HWO[Math.floor(Math.random()*3)],participation:PARTO[Math.floor(Math.random()*4)],attentiveness:PARTO[Math.floor(Math.random()*4)],understood:UNDO[Math.floor(Math.random()*3)],concern:Math.random()<.08?'Y':'N'};}
+  }));
+  saveST();renderMS();if(curCls)loadRoll();closeM();notif('Stress test complete','suc');
+}
+function doGen100(){
+  const FN=['Ace','Bo','Cy','Di','Ed','Fay','Gus','Hana','Ivy','Jay','Kit','Lea','Max','Nova','Oz','Pax','Qui','Rae','Sol','Tia','Uma','Vex','Wren','Xen','Yara','Zoe'];
+  const LN=['Park','Chen','Lee','Kim','Wong','Tan','Liu','Ng','Wu','Yu','Ho','Ma'];
+  const pool=[];LEVELS.forEach((l,i)=>{const w=[1,1,2,2,2,2,2,2,1,1,1,1][i];for(let j=0;j<w;j++)pool.push(l);});
+  for(let i=0;i<100;i++){
+    const sid='g'+Date.now()+i,level=pool[Math.floor(Math.random()*pool.length)];
+    ST.students.push({id:sid,name:FN[Math.floor(Math.random()*FN.length)]+' '+LN[Math.floor(Math.random()*LN.length)],level,status:'active'});
+    const match=ST.classes.filter(c=>c.level===level),pool2=match.length?match:ST.classes;
+    pool2.sort(()=>Math.random()-.5).slice(0,1+Math.floor(Math.random()*2)).forEach(cls=>{if(!cls.studentIds.includes(sid))cls.studentIds.push(sid);});
+    ST.classes.filter(c=>c.studentIds.includes(sid)).forEach(cls=>{for(let w=1;w<=10;w++){const rk=cls.id+'_'+w;if(!ST.rolls[rk])ST.rolls[rk]={};ST.rolls[rk][sid]={hw:HWO[Math.floor(Math.random()*3)],participation:PARTO[Math.floor(Math.random()*4)],attentiveness:PARTO[Math.floor(Math.random()*4)],understood:UNDO[Math.floor(Math.random()*3)],concern:Math.random()<.06?'Y':'N'};}});
+  }
+  saveST();renderMS();renderCls();renderMgmtAll();popFilters();popHistStu();closeM();notif('100 students generated with full roll data','suc');
+}
+function doDemoWipe(){ST.students=[];ST.classes=[];ST.rolls={};ST.followUps=[];ST.pings=[];ST.sessionNotes={};ST.promoLog=[];saveST();renderCls();renderMS();renderMgmtAll();closeM();notif('All data wiped','err');}
+function doDemoRestore(){factory();renderCls();renderMS();renderMgmtAll();popFilters();popHistStu();renderNotes();closeM();notif('Demo data restored','suc');}
+
+// MANAGEMENT
+function renderMgmtAll(){renderMStu();renderMTut();renderMCls();}
+function renderMStu(){
+  const q=(document.getElementById('ss-q')?.value||'').toLowerCase(),lf=document.getElementById('ss-lv')?.value||'',df=document.getElementById('ss-dy')?.value||'',clf=document.getElementById('ss-cl')?.value||'';
+  let s=[...ST.students];
+  if(q)s=s.filter(x=>x.name.toLowerCase().includes(q));if(lf)s=s.filter(x=>x.level===lf);
+  if(clf){const ids=new Set(ST.classes.find(c=>c.id===clf)?.studentIds||[]);s=s.filter(x=>ids.has(x.id));}
+  if(df){const ids=new Set(ST.classes.filter(c=>c.day===df).flatMap(c=>c.studentIds));s=s.filter(x=>ids.has(x.id));}
+  s.sort((a,b)=>{let va=a[stuSort]||'',vb=b[stuSort]||'';if(stuSort==='level'){va=LEVELS.indexOf(a.level);vb=LEVELS.indexOf(b.level);}return va>vb?stuDir:-stuDir;});
+  const sm=document.getElementById('ss-sum');if(sm)sm.textContent=s.length+' student'+(s.length!==1?'s':'');
+  const tb=document.getElementById('stbody');if(!tb)return;
+  tb.innerHTML=s.map(x=>{
+    const cls=ST.classes.filter(c=>c.studentIds.includes(x.id)),ini=x.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+    return `<tr><td><div style="display:flex;align-items:center;gap:8px"><div style="width:27px;height:27px;border-radius:50%;background:var(--bg4);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;font-family:var(--mono);color:var(--accent);flex-shrink:0">${ini}</div><div><div style="font-weight:500">${x.name}</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">${x.id}</div></div></div></td><td style="font-family:var(--mono);font-size:11px">${x.level}</td><td style="font-size:11px;color:var(--text2)">${cls.map(c=>`<span class="tt" data-t="${sl(c.subject)}">${c.day.slice(0,3)} ${c.subject}</span>`).join(', ')||'—'}</td><td><span class="badge ${x.status==='inactive'?'b-ina':'b-act'}">${x.status}</span></td><td><div class="tblacts"><button class="btn sm" onclick="openEditStu('${x.id}')">Edit</button><button class="btn sm ${x.status==='inactive'?'suc':'wrn'}" onclick="cfm('tog','${x.status==='inactive'?'Activate':'Deactivate'}','Change status for ${x.name}?',()=>togStu('${x.id}'))">${x.status==='inactive'?'Activate':'Deactivate'}</button><button class="btn sm dan" onclick="cfm('del','Delete Student','Delete ${x.name} permanently?',()=>delStu('${x.id}'))">Delete</button></div></td></tr>`;
+  }).join('')||'<tr><td colspan="5" class="empty">No students found</td></tr>';
+}
+function sortStu(by){if(stuSort===by)stuDir*=-1;else{stuSort=by;stuDir=1;}renderMStu();}
+function renderMTut(){
+  const sf=document.getElementById('st-sb')?.value||'',df=document.getElementById('st-dy')?.value||'';
+  let t=[...ST.tutors];
+  if(sf)t=t.filter(x=>x.subjects.includes(sf));
+  if(df){const ids=new Set(ST.classes.filter(c=>c.day===df).map(c=>c.tutorId));t=t.filter(x=>ids.has(x.id));}
+  const tb=document.getElementById('ttbody');if(!tb)return;
+  tb.innerHTML=t.map(x=>{
+    const ac=ST.classes.filter(c=>c.tutorId===x.id&&!c.omitted).length;
+    return `<tr><td style="font-weight:500">${x.name}</td><td style="font-size:11px;color:var(--text2)">${x.subjects.map(s=>`<span class="tt" data-t="${sl(s)}">${s}</span>`).join(', ')||'—'}</td><td style="font-size:11px;color:var(--text2)">${ac} class${ac!==1?'es':''}</td><td><div class="tblacts"><button class="btn sm" onclick="openEditTut('${x.id}')">Edit</button><button class="btn sm dan" onclick="cfm('delt','Delete Tutor','${ac>0?'⚠ '+x.name+' has '+ac+' active classes. ':''}Delete ${x.name}?',()=>delTut('${x.id}'))">Delete</button></div></td></tr>`;
+  }).join('')||'<tr><td colspan="4" class="empty">No tutors</td></tr>';
+}
+function renderMCls(){
+  const df=document.getElementById('sc-dy')?.value||'',lf=document.getElementById('sc-lv')?.value||'',tf=document.getElementById('sc-tr')?.value||'';
+  let c=[...ST.classes];if(df)c=c.filter(x=>x.day===df);if(lf)c=c.filter(x=>x.level===lf);if(tf)c=c.filter(x=>x.tutorId===tf);
+  c.sort((a,b)=>{let va=a[clsSort]||'',vb=b[clsSort]||'';if(clsSort==='day'){va=DAYS_ALL.indexOf(a.day);vb=DAYS_ALL.indexOf(b.day);}return va>vb?clsDir:-clsDir;});
+  const tb=document.getElementById('ctbody');if(!tb)return;
+  tb.innerHTML=c.map(x=>{const t=ST.tutors.find(t=>t.id===x.tutorId);return `<tr><td>${x.day}</td><td><span class="tt" data-t="${sl(x.subject)}">${x.subject}</span></td><td style="font-family:var(--mono);font-size:11px">${x.level}</td><td style="font-size:11px">${x.time}</td><td style="font-size:11px">${x.room}</td><td style="font-size:11px">${t?t.name:'—'}</td><td style="text-align:center;font-family:var(--mono)">${x.studentIds.length}</td><td><span class="badge ${x.omitted?'b-ina':'b-act'}">${x.omitted?'Omitted':'Active'}</span></td><td><div class="tblacts"><button class="btn sm" onclick="openEditCls('${x.id}')">Edit</button><button class="btn sm ${x.omitted?'suc':'wrn'}" onclick="cfm('om','${x.omitted?'Restore':'Omit'}','${x.omitted?'Restore':'Omit'} this class?',()=>togOmit('${x.id}'))">${x.omitted?'Restore':'Omit'}</button><button class="btn sm dan" onclick="cfm('delc','Delete Class','Delete this class?',()=>delCls('${x.id}'))">Delete</button></div></td></tr>`;}).join('')||'<tr><td colspan="9" class="empty">No classes</td></tr>';
+}
+function sortCls(by){if(clsSort===by)clsDir*=-1;else{clsSort=by;clsDir=1;}renderMCls();}
+
+// ADD/EDIT STUDENT
+function openAddStu(){
+  const co=ST.classes.map(c=>{const t=ST.tutors.find(x=>x.id===c.tutorId);return`<option value="${c.id}">${c.day} · ${c.subject} (${c.level}) — ${t?t.name:'—'}</option>`;}).join('');
+  openM('Add Student',`<div class="mfg"><label>Full Name</label><input id="mf-n" placeholder="Student name"></div><div class="mfg"><label>Level</label><select id="mf-l">${LEVELS.map(l=>`<option>${l}</option>`).join('')}</select></div><div class="mfg"><label>Assign to Classes <span style="color:var(--text3);text-transform:none">(Ctrl/Cmd for multiple)</span></label><select id="mf-c" multiple style="height:90px">${co}</select></div>`,()=>{
+    const name=document.getElementById('mf-n').value.trim();if(!name){notif('Name required','err');return;}
+    const sid='s'+Date.now(),level=document.getElementById('mf-l').value;
+    const selC=Array.from(document.getElementById('mf-c').selectedOptions).map(o=>o.value);
+    lastAct={type:'addStu',id:sid,cids:selC};
+    ST.students.push({id:sid,name,level,status:'active'});
+    selC.forEach(cid=>{const c=ST.classes.find(x=>x.id===cid);if(c&&!c.studentIds.includes(sid))c.studentIds.push(sid);});
+    saveST();renderMStu();renderCls();popHistStu();closeM();notif('Student added','suc');document.getElementById('btnundo').style.display='flex';
+  },'Add');
+}
+function openEditStu(sid){
+  const s=ST.students.find(x=>x.id===sid);if(!s)return;
+  const curC=new Set(ST.classes.filter(c=>c.studentIds.includes(sid)).map(c=>c.id));
+  const co=ST.classes.map(c=>{const t=ST.tutors.find(x=>x.id===c.tutorId);return`<option value="${c.id}"${curC.has(c.id)?' selected':''}>${c.day} · ${c.subject} (${c.level}) — ${t?t.name:'—'}</option>`;}).join('');
+  const li=LEVELS.indexOf(s.level);
+  const po=LEVELS.map((l,i)=>`<option value="${l}"${l===s.level?' selected':''}>${l}${i===li?' (current)':''}</option>`).join('');
+  openM('Edit Student',`<div class="mfg"><label>Full Name</label><input id="mf-n" value="${s.name}"></div><div class="mfg"><label>Level / Promote</label><select id="mf-l">${po}</select><div class="hint">Changing level logs a promotion</div></div><div class="mfg"><label>Classes <span style="color:var(--text3);text-transform:none">(Ctrl/Cmd for multiple)</span></label><select id="mf-c" multiple style="height:90px">${co}</select></div>`,()=>{
+    lastAct={type:'editStu',old:{name:s.name,level:s.level},id:sid};
+    const newN=document.getElementById('mf-n').value.trim()||s.name,newL=document.getElementById('mf-l').value;
+    if(newL!==s.level)logPromo(s.name,s.level,newL,'individual');
+    s.name=newN;s.level=newL;
+    const nC=new Set(Array.from(document.getElementById('mf-c').selectedOptions).map(o=>o.value));
+    ST.classes.forEach(c=>{if(curC.has(c.id)&&!nC.has(c.id))c.studentIds=c.studentIds.filter(id=>id!==sid);if(!curC.has(c.id)&&nC.has(c.id)&&!c.studentIds.includes(sid))c.studentIds.push(sid);});
+    saveST();renderMStu();renderCls();popHistStu();if(curCls)loadRoll();closeM();notif('Student updated','suc');document.getElementById('btnundo').style.display='flex';
+  },'Save');
+}
+function togStu(sid){const s=ST.students.find(x=>x.id===sid);if(s){lastAct={type:'togStu',id:sid,old:s.status};s.status=s.status==='active'?'inactive':'active';}saveST();renderMStu();document.getElementById('btnundo').style.display='flex';notif('Status updated','suc');}
+function delStu(sid){const s=ST.students.find(x=>x.id===sid);lastAct={type:'delStu',stu:{...s},cids:ST.classes.filter(c=>c.studentIds.includes(sid)).map(c=>c.id)};ST.students=ST.students.filter(x=>x.id!==sid);ST.classes.forEach(c=>c.studentIds=c.studentIds.filter(id=>id!==sid));saveST();renderMStu();renderMS();renderCls();popHistStu();if(curCls)loadRoll();document.getElementById('btnundo').style.display='flex';notif('Student deleted','err');}
+
+// ADD/EDIT TUTOR
+function openAddTut(){
+  const so=Object.entries(SCODES).map(([k,v])=>`<option value="${k}">${k} — ${v}</option>`).join('');
+  openM('Add Tutor',`<div class="mfg"><label>Name</label><input id="mf-n" placeholder="Tutor name"></div><div class="mfg"><label>Password</label><input id="mf-p" type="password" value="tutor123"></div><div class="mfg"><label>Subjects</label><select id="mf-s" multiple style="height:90px">${so}</select></div>`,()=>{
+    const name=document.getElementById('mf-n').value.trim();if(!name){notif('Name required','err');return;}
+    ST.tutors.push({id:'t'+Date.now(),name,password:document.getElementById('mf-p').value||'tutor123',subjects:Array.from(document.getElementById('mf-s').selectedOptions).map(o=>o.value)});
+    saveST();renderMTut();popFilters();closeM();notif('Tutor added','suc');
+  },'Add');
+}
+function openEditTut(tid){
+  const t=ST.tutors.find(x=>x.id===tid);if(!t)return;
+  const so=Object.entries(SCODES).map(([k,v])=>`<option value="${k}"${t.subjects.includes(k)?' selected':''}>${k} — ${v}</option>`).join('');
+  openM('Edit Tutor',`<div class="mfg"><label>Name</label><input id="mf-n" value="${t.name}"></div><div class="mfg"><label>Password</label><input id="mf-p" type="password" value="${t.password||'tutor123'}"></div><div class="mfg"><label>Subjects</label><select id="mf-s" multiple style="height:90px">${so}</select></div>`,()=>{
+    t.name=document.getElementById('mf-n').value.trim()||t.name;t.password=document.getElementById('mf-p').value||t.password;t.subjects=Array.from(document.getElementById('mf-s').selectedOptions).map(o=>o.value);
+    saveST();renderMTut();popFilters();closeM();notif('Tutor updated','suc');
+  },'Save');
+}
+function delTut(tid){ST.tutors=ST.tutors.filter(t=>t.id!==tid);saveST();renderMTut();notif('Tutor deleted','err');}
+
+// ADD/EDIT CLASS
+function openAddCls(){
+  openM('Add Class',buildClsForm({}),()=>{
+    const day=document.getElementById('mf-dy').value,subj=document.getElementById('mf-sj').value;
+    if(!subj){notif('Select a subject','err');return;}
+    const cust=document.getElementById('mf-cu')?.value?.trim();
+    ST.classes.push({id:'c'+Date.now(),day,subject:subj==='Custom'?(cust||'Custom'):subj,level:document.getElementById('mf-lv').value,time:document.getElementById('mf-tm').value,room:document.getElementById('mf-rm').value,tutorId:document.getElementById('mf-tr').value,studentIds:[],omitted:false});
+    saveST();renderMCls();renderCls();popFilters();closeM();notif('Class added','suc');
+  },'Add');
+  setTimeout(()=>{bindClsForm();updateSubjOpts();},50);
+}
+function openEditCls(cid){
+  const c=ST.classes.find(x=>x.id===cid);if(!c)return;
+  openM('Edit Class',buildClsForm(c),()=>{
+    const day=document.getElementById('mf-dy').value,subj=document.getElementById('mf-sj').value;
+    const cust=document.getElementById('mf-cu')?.value?.trim();
+    c.day=day;c.subject=subj==='Custom'?(cust||c.subject):subj;c.level=document.getElementById('mf-lv').value;c.time=document.getElementById('mf-tm').value;c.room=document.getElementById('mf-rm').value;c.tutorId=document.getElementById('mf-tr').value;
+    saveST();renderMCls();renderCls();closeM();notif('Class updated','suc');
+  },'Save');
+  setTimeout(()=>{bindClsForm(c);updateSubjOpts();},50);
+}
+function buildClsForm(c){
+  const do2=DAYS_ALL.map(d=>`<option value="${d}"${c.day===d?' selected':''}>${d}${DAYS_WARN.includes(d)?' ⚠':''}</option>`).join('');
+  const lo=LEVELS.map(l=>`<option value="${l}"${c.level===l?' selected':''}>${l}</option>`).join('');
+  const ro=ROOMS.map(r=>`<option value="${r}"${c.room===r?' selected':''}>${r}</option>`).join('');
+  const to=ST.tutors.map(t=>`<option value="${t.id}"${c.tutorId===t.id?' selected':''}>${t.name}</option>`).join('');
+  return `<div class="mfg"><label>Day</label><select id="mf-dy">${do2}</select><div class="dwarn" id="dw">⚠️ Classes are not usually scheduled on this day</div></div><div class="mfg"><label>Level</label><select id="mf-lv">${lo}</select></div><div class="mfg"><label>Subject</label><select id="mf-sj" onchange="updateCustom()"><option value="">Select…</option></select></div><div class="mfg" id="cu-grp" style="display:none"><label>Custom Subject</label><input id="mf-cu" value="${c.subject||''}"></div><div class="mfg"><label>Time</label><input id="mf-tm" value="${c.time||'9:00-10:00'}"></div><div class="mfg"><label>Room</label><select id="mf-rm">${ro}</select></div><div class="mfg"><label>Tutor</label><select id="mf-tr">${to}</select></div>`;
+}
+function bindClsForm(c){
+  const lvEl=document.getElementById('mf-lv'),dyEl=document.getElementById('mf-dy');
+  if(lvEl)lvEl.onchange=()=>updateSubjOpts();
+  if(dyEl)dyEl.onchange=()=>{const dw=document.getElementById('dw');if(dw)dw.style.display=DAYS_WARN.includes(dyEl.value)?'block':'none';};
+  if(c&&c.day&&DAYS_WARN.includes(c.day)){const dw=document.getElementById('dw');if(dw)dw.style.display='block';}
+}
+function updateSubjOpts(){
+  const lv=document.getElementById('mf-lv')?.value||'L1',subjs=subjsForLevel(lv),sel=document.getElementById('mf-sj');
+  if(!sel)return;const cur=sel.value;
+  sel.innerHTML='<option value="">Select…</option>'+subjs.map(s=>`<option value="${s}"${s===cur?' selected':''}>${s} — ${sl(s)}</option>`).join('');
+  updateCustom();
+}
+function updateCustom(){const sel=document.getElementById('mf-sj'),cg=document.getElementById('cu-grp');if(cg)cg.style.display=(sel&&sel.value==='Custom')?'block':'none';}
+function togOmit(cid){const c=ST.classes.find(x=>x.id===cid);if(c)c.omitted=!c.omitted;saveST();renderMCls();renderCls();notif('Class status updated','suc');}
+function delCls(cid){ST.classes=ST.classes.filter(c=>c.id!==cid);saveST();renderMCls();renderCls();popFilters();notif('Class deleted','err');}
+
+// PROMOTION
+function renderPGrades(){const el=document.getElementById('pgrades');if(!el)return;el.innerHTML=LEVELS.slice(0,-1).map(l=>`<label class="pg"><input type="checkbox" value="${l}"> ${l}</label>`).join('');}
+function renderPLog(){const el=document.getElementById('plog');if(!el)return;if(!ST.promoLog.length){el.innerHTML='<div class="empty">No promotions yet</div>';return;}el.innerHTML=ST.promoLog.slice().reverse().map(p=>`<div class="plrow"><span class="plts">${new Date(p.ts).toLocaleString('en-AU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span><span>${p.desc}</span></div>`).join('');}
+function logPromo(name,from,to,type){ST.promoLog.push({ts:Date.now(),desc:name+': '+from+' → '+to+' ('+type+')'});}
+function promoSel(){const gs=Array.from(document.querySelectorAll('#pgrades input:checked')).map(c=>c.value);if(!gs.length){notif('Select a grade','err');return;}cfm('ps','Promote Selected','Promote all students in '+gs.join(', ')+'?',()=>{gs.forEach(g=>{const li=LEVELS.indexOf(g);if(li<LEVELS.length-1)ST.students.filter(s=>s.level===g).forEach(s=>{logPromo(s.name,s.level,LEVELS[li+1],'bulk');s.level=LEVELS[li+1];});});saveST();renderMStu();renderPLog();closeM();notif('Grades promoted','suc');});}
+function promoAll(){ST.students.forEach(s=>{const li=LEVELS.indexOf(s.level);if(li<LEVELS.length-1){logPromo(s.name,s.level,LEVELS[li+1],'all-up');s.level=LEVELS[li+1];}});saveST();renderMStu();renderPLog();notif('All promoted','suc');}
+function demoteAll(){ST.students.forEach(s=>{const li=LEVELS.indexOf(s.level);if(li>0){logPromo(s.name,s.level,LEVELS[li-1],'all-down');s.level=LEVELS[li-1];}});saveST();renderMStu();renderPLog();notif('All demoted','suc');}
+
+// WEEK MGMT
+function setupWkLocks(){
+  const el=document.getElementById('wklocks');if(!el)return;el.innerHTML='';
+  for(let w=1;w<=10;w++){const lk=ST.lockedWeeks.includes(w),item=document.createElement('div');item.className='wkl';item.innerHTML=`<span>${lk?'🔒':'🔓'}</span><span>W${w}</span><button class="btn sm ${lk?'suc':'wrn'}" onclick="cfm('wl','${lk?'Unlock':'Lock'} W${w}','${lk?'Unlock':'Lock'} Week ${w}?',()=>togWkLk(${w}))">${lk?'Unlock':'Lock'}</button>`;el.appendChild(item);}
+  const l6=document.getElementById('l6ind');if(l6){if(ST.settings.term===5){const ph=l6phase(ST.settings.currentWeek);l6.innerHTML=`<div class="phasewarn">📐 L6 Term 5: <strong>${ph==='T.S'?'Thinking Skills Phase (W1–5)':'Science Phase (W6–10)'}</strong> — Current Week ${ST.settings.currentWeek}</div>`;}else l6.innerHTML='';}
+}
+function togWkLk(w){const i=ST.lockedWeeks.indexOf(w);if(i>=0)ST.lockedWeeks.splice(i,1);else ST.lockedWeeks.push(w);saveST();setupWkLocks();closeM();notif('Week '+w+' '+(ST.lockedWeeks.includes(w)?'locked':'unlocked'),'suc');}
+function saveWM(){ST.settings.year=parseInt(document.getElementById('wm-y').value);ST.settings.term=parseInt(document.getElementById('wm-tm').value);ST.settings.currentWeek=parseInt(document.getElementById('wm-wk').value);saveST();syncHdr();renderCls();setupWkLocks();notif('Saved','suc');}
+function advWk(){if(ST.settings.currentWeek<10){ST.settings.currentWeek++;saveST();syncHdr();renderCls();setupWkLocks();notif('Week '+ST.settings.currentWeek,'suc');}else notif('Already Week 10','err');closeM();}
+
+// HISTORY
+function popHistStu(){
+  const sel=document.getElementById('hs-s');if(!sel)return;const cur=sel.value;sel.innerHTML='<option value="">Select student…</option>';
+  let s=ST.students;if(CU.role==='Tutor'){const ids=new Set(ST.classes.filter(c=>c.tutorId===CU.tutorId).flatMap(c=>c.studentIds));s=s.filter(x=>ids.has(x.id));}
+  s.forEach(x=>{const o=mkOpt(x.name+' ('+x.level+')',x.id);if(x.id===cur)o.selected=true;sel.appendChild(o);});
+}
+function renderHist(){
+  const sid=document.getElementById('hs-s')?.value,cont=document.getElementById('histcont');
+  if(!sid){cont.innerHTML='<div class="empty">Select a student to view history</div>';return;}
+  const stu=ST.students.find(s=>s.id===sid),cls=ST.classes.filter(c=>c.studentIds.includes(sid));
+  if(!cls.length){cont.innerHTML='<div class="empty">No class data for this student</div>';return;}
+  let html='<div class="histwrap">';
+  for(let w=1;w<=10;w++){
+    html+=`<div class="hwk"><h3>Week ${w}${w===ST.settings.currentWeek?' <span style="color:var(--accent)">(current)</span>':''}</h3>`;
+    cls.forEach(c=>{
+      const rk=c.id+'_'+w,r=ST.rolls[rk]?.[sid],sn=ST.sessionNotes[rk];
+      html+=`<div style="font-size:10px;color:var(--text3);margin-bottom:5px;font-family:var(--mono)">${c.subject} · ${c.day}</div>`;
+      if(r)html+=`<div class="hgrid"><div class="hcell"><div class="hcl">HW</div><div class="hcv" style="color:${r.hw==='H'?'var(--green)':r.hw==='P'?'var(--yellow)':r.hw==='N'?'var(--red)':'inherit'}">${r.hw||'—'}</div></div><div class="hcell"><div class="hcl">Reason</div><div class="hcv" style="font-family:var(--font);font-size:11px;font-weight:400">${r.reason||'—'}</div></div><div class="hcell"><div class="hcl">Partic.</div><div class="hcv">${r.participation||'—'}</div></div><div class="hcell"><div class="hcl">Attn.</div><div class="hcv">${r.attentiveness||'—'}</div></div><div class="hcell"><div class="hcl">Understood</div><div class="hcv">${r.understood||'—'}</div></div><div class="hcell"><div class="hcl">Concern</div><div class="hcv" style="color:${r.concern==='Y'?'var(--red)':'var(--green)'}">${r.concern||'—'}</div></div>${r.notes?`<div class="hcell" style="grid-column:span 2"><div class="hcl">Notes</div><div class="hcv" style="font-family:var(--font);font-size:11px;font-weight:400">${r.notes}</div></div>`:''}</div>${sn&&sn.note?`<div class="hcell" style="margin-top:5px;border-left:2px solid var(--accent);padding-left:8px"><div class="hcl">Session Notes — ${ST.tutors.find(t=>t.id===sn.tutorId)?.name||'Tutor'}</div><div class="hcv" style="font-family:var(--font);font-size:11px;font-weight:400;white-space:pre-wrap">${sn.note}</div></div>`:''}`;
+      else html+=`<div style="font-size:11px;color:var(--text3);font-style:italic;padding:3px 0">No roll recorded</div>`;
+    });
+    html+='</div>';
+  }
+  cont.innerHTML=html+'</div>';
+}
+
+// PING FEED
+function renderPFeed(){const l=document.getElementById('plist'),p=ST.pings.filter(x=>!x.resolved);l.innerHTML=p.length?p.map((x,i)=>`<div class="pitem"><div>${x.msg}</div><div style="font-size:10px;color:var(--text3)">${new Date(x.ts).toLocaleTimeString()}</div><div class="pres" onclick="resolveP(${ST.pings.indexOf(x)})">Mark resolved</div></div>`).join(''):'<div style="font-size:11px;color:var(--text3)">No pending pings</div>';}
+function resolveP(i){ST.pings[i].resolved=true;saveST();renderPFeed();if(!ST.pings.filter(p=>!p.resolved).length)document.getElementById('ppanel').style.display='none';}
+
+// UNDO
+function doUndo(){
+  if(!lastAct)return;const a=lastAct;
+  if(a.type==='addStu'){ST.students=ST.students.filter(s=>s.id!==a.id);ST.classes.forEach(c=>c.studentIds=c.studentIds.filter(id=>id!==a.id));}
+  else if(a.type==='editStu'){const s=ST.students.find(x=>x.id===a.id);if(s)Object.assign(s,a.old);}
+  else if(a.type==='delStu'){ST.students.push(a.stu);a.cids.forEach(cid=>{const c=ST.classes.find(x=>x.id===cid);if(c)c.studentIds.push(a.stu.id);});}
+  else if(a.type==='togStu'){const s=ST.students.find(x=>x.id===a.id);if(s)s.status=a.old;}
+  lastAct=null;saveST();renderMStu();renderMS();renderCls();document.getElementById('btnundo').style.display='none';notif('Action undone','inf');
+}
+
+// HELP
+function renderHelp(){
+  const el=document.getElementById('helpcont');if(!el)return;
+  const r=CU.role;let h='';
+  h+=`<div class="hcard"><h3>Subject Codes</h3><table class="ktbl"><tr><td>M</td><td>Mathematics</td></tr><tr><td>E</td><td>English</td></tr><tr><td>S</td><td>Science</td></tr><tr><td>T.S</td><td>Thinking Skills</td></tr><tr><td>W</td><td>Writing</td></tr><tr><td>M-Std/Adv/Ext1</td><td>Maths Standard / Advanced / Extension 1 (L11–L12)</td></tr><tr><td>E-Std/Adv/Ext1</td><td>English Standard / Advanced / Extension 1 (L11–L12)</td></tr><tr><td>Custom</td><td>Free-text subject (L11–L12)</td></tr></table><h4 style="margin-top:12px">Roll Key</h4><table class="ktbl"><tr><td>H/P/N</td><td>Homework Done / Partial / Not Done</td></tr><tr><td>E/S/B</td><td>Excellent / Satisfactory / Below</td></tr><tr><td>Y/N/P</td><td>Yes / No / Partial (Understood)</td></tr></table></div>`;
+  if(r==='Tutor'||isAdmin())h+=`<div class="hcard"><h3>Tutor Guide</h3><h4>Taking a Roll</h4><p>1. Classes tab → click class card → Roll opens.<br>2. Fill HW, Reason (if P/N), Participation, Attentiveness, Understood, Concern per student.<br>3. Individual Notes auto-date on entry. Class Notes are shared across all students.<br>4. Session Notes (last column) are your private teaching notes — visible to Admin/Manager in the Notes tab.<br>5. Save with Save Roll button or Ctrl+S.</p><h4>Notify Office vs Ping Admin</h4><p><strong>Notify Office</strong> — routine front desk communication.<br><strong>Ping Admin</strong> — urgent flag. Concern = Y also auto-pings Admin and creates a follow-up next week.</p><h4>Level Rules</h4><ul><li>L1–L2: Maths and English only</li><li>L3–L6: Maths, English, Thinking Skills, Writing</li><li>L6 Term 5: Weeks 1–5 T.S, Weeks 6–10 Science</li><li>L7–L10: Maths, English, Science</li><li>L10 Terms 6–7: Maths and English only</li><li>L11–L12: Standard/Advanced/Ext1 + custom subjects</li></ul></div>`;
+  if(isAdmin())h+=`<div class="hcard"><h3>Admin / Manager Guide</h3><ul><li><strong>Notes tab</strong> — review all tutor session notes, filterable by tutor, class, week, level.</li><li><strong>Mastersheet</strong> — full HW grid, filters, CSV export, stress test, gen 100 (with full roll data), demo wipe/restore.</li><li><strong>Management</strong> — three sub-tabs: Students (search, filter, edit with inline promo), Tutors, Classes (level-gated subjects).</li><li><strong>Promotion tab</strong> — bulk grade promotion/demotion with timestamped log.</li><li><strong>Week Mgmt</strong> — year/term/week settings, lock/unlock weeks, advance week, L6 T5 phase indicator.</li><li><strong>L6 Term 5</strong> — system auto-detects T.S (W1–5) or Science (W6–10) on all class cards, rolls and banners.</li></ul></div>`;
+  el.innerHTML=h;
+}
+
+// MODAL
+function openM(title,form,onOk,okLbl='Confirm'){
+  document.getElementById('mtitle').textContent=title;document.getElementById('mform').innerHTML=form;document.getElementById('mmsg').innerHTML='';
+  document.getElementById('macts').innerHTML=`<button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" onclick="_mok()">${okLbl}</button>`;
+  window._mok=onOk;document.getElementById('modal').style.display='flex';
+}
+function cfm(key,title,msg,onOk){
+  document.getElementById('mtitle').textContent=title;document.getElementById('mform').innerHTML='';
+  document.getElementById('mmsg').innerHTML=key==='wipe'?`<span class="mwarn">⚠️ PERMANENT: </span>${msg}`:msg;
+  document.getElementById('macts').innerHTML=`<button class="btn" onclick="closeM()">Cancel</button><button class="btn ${key==='wipe'?'dan':'pri'}" onclick="_mok()">Confirm</button>`;
+  window._mok=onOk;document.getElementById('modal').style.display='flex';
+}
+function closeM(){document.getElementById('modal').style.display='none';}
+
+// NOTIF
+function notif(msg,type='inf'){const a=document.getElementById('narea'),n=document.createElement('div');n.className='notif '+type;n.textContent=msg;a.appendChild(n);setTimeout(()=>n.remove(),3000);}
+
+
+// ═══════════════════════════════════════════════
+// ENHANCEMENTS
+// ═══════════════════════════════════════════════
+
+// ── UNSAVED ROLL TRACKING ──
+let rollDirty = false;
+function markDirty() {
+  rollDirty = true;
+  const ind = document.getElementById('unsaved-ind');
+  if (ind) ind.style.display = 'inline';
+}
+function markClean() {
+  rollDirty = false;
+  const ind = document.getElementById('unsaved-ind');
+  if (ind) ind.style.display = 'none';
+}
+
+// Debounced auto-save — writes to localStorage 800ms after last field change
+let _autoSaveTimer = null;
+function scheduleAutoSave() {
+  if (_autoSaveTimer) clearTimeout(_autoSaveTimer);
+  _autoSaveTimer = setTimeout(() => { saveST(); _autoSaveTimer = null; }, 800);
+}
+
+// Patch sf, sfDate, saveClsNote, saveSessNote to mark dirty AND schedule auto-save
+const _sf = sf;
+sf = function(sid, field, val) { _sf(sid, field, val); markDirty(); scheduleAutoSave(); };
+const _sfDate = sfDate;
+sfDate = function(sid, field, val) { _sfDate(sid, field, val); markDirty(); scheduleAutoSave(); };
+const _saveClsNote = saveClsNote;
+saveClsNote = function(val) { _saveClsNote(val); markDirty(); scheduleAutoSave(); };
+const _saveSessNote = saveSessNote;
+saveSessNote = function(val) { _saveSessNote(val); markDirty(); scheduleAutoSave(); };
+
+// Patch saveRoll to mark clean after save
+const _saveRoll = saveRoll;
+saveRoll = function() {
+  const wk = parseInt(document.getElementById('rwk').value);
+  if (isLocked(wk) && !isAdmin()) { notif('This week is locked', 'err'); return; }
+  cfm('sr', 'Save Roll', 'Save roll for Week ' + wk + '?', () => {
+    if (_autoSaveTimer) { clearTimeout(_autoSaveTimer); _autoSaveTimer = null; }
+    saveST();
+    const si = document.getElementById('sind');
+    si.className = 'sind on'; setTimeout(() => si.className = 'sind', 2000);
+    markClean();
+    notif('Roll saved', 'suc');
+    renderCls();
+    closeM();
+  });
+};
+
+// Warn on tab switch away from unsaved roll
+const _goTab = goTab;
+goTab = function(name) {
+  if (rollDirty && curTab === 'roll' && name !== 'roll') {
+    if (!confirm('You have unsaved roll changes. Leave without saving?')) return;
+    markClean();
+  }
+  _goTab(name);
+};
+
+// ── CLASS SEARCH ──
+const _renderCls = renderCls;
+renderCls = function() {
+  const srch = (document.getElementById('cl-srch')?.value || '').toLowerCase();
+  if (!srch) { _renderCls(); return; }
+  // Apply search filter on top of normal render
+  const lf = document.getElementById('cl-lv').value;
+  const wk = parseInt(document.getElementById('cl-wk').value) || ST.settings.currentWeek;
+  const showOm = document.getElementById('cl-om').checked;
+  const cont = document.getElementById('clscont');
+  cont.innerHTML = '';
+  DAYS_ALL.forEach(day => {
+    let cls = ST.classes.filter(c => c.day === day);
+    if (lf) cls = cls.filter(c => c.level === lf);
+    if (!showOm) cls = cls.filter(c => !c.omitted);
+    if (CU.role === 'Tutor') cls = cls.filter(c => c.tutorId === CU.tutorId);
+    cls = cls.filter(c => {
+      const t = ST.tutors.find(x => x.id === c.tutorId);
+      return c.subject.toLowerCase().includes(srch) ||
+        c.level.toLowerCase().includes(srch) ||
+        c.day.toLowerCase().includes(srch) ||
+        c.room.toLowerCase().includes(srch) ||
+        (t && t.name.toLowerCase().includes(srch));
+    });
+    if (!cls.length) return;
+    const block = document.createElement('div'); block.className = 'dayblock';
+    block.innerHTML = `<div class="dayhdr"><span class="daylbl">${day}</span><span class="dayct">${cls.length}</span></div><div><div class="daycards">${cls.map(c => {
+      const tutor = ST.tutors.find(t => t.id === c.tutorId), rk = c.id + '_' + wk, roll = ST.rolls[rk] || {};
+      const done = c.studentIds.length > 0 && c.studentIds.filter(s => roll[s] && roll[s].hw).length >= c.studentIds.length;
+      const hasFU = ST.followUps.some(f => f.classId === c.id && f.week === wk && !f.resolved);
+      const isL6T5 = c.level === 'L6' && ST.settings.term === 5 && (c.subject === 'T.S' || c.subject === 'S');
+      const phase = isL6T5 ? l6phase(wk) : null;
+      const disp = isL6T5 ? phase : c.subject;
+      return `<div class="ccard${c.omitted ? ' omit' : ''}" onclick="openRoll('${c.id}')" style="position:relative">
+        ${hasFU ? '<span class="fu-dot" title="Follow-ups pending"></span>' : ''}
+        <div class="ccard-lv">${c.level}</div>
+        <div class="ccard-sj"><span class="tt" data-t="${sl(disp)}">${disp}</span>${phase ? `<span class="badge ${phase === 'T.S' ? 'b-pts' : 'b-psc'}">${phase === 'T.S' ? 'T.S Phase' : 'Sci Phase'}</span>` : ''}</div>
+        <div class="ccard-mt"><span>${c.time}</span><span>${c.room}</span></div>
+        <div class="ccard-ft"><span class="ccard-tr">${tutor ? tutor.name : '—'}</span><span style="font-size:10px;color:var(--text3)">${c.studentIds.length}</span><span class="badge ${done ? 'b-done' : 'b-pend'}">${done ? 'Done' : 'Pending'}</span></div>
+      </div>`;
+    }).join('')}</div></div>`;
+    cont.appendChild(block);
+  });
+  if (!cont.innerHTML) cont.innerHTML = '<div class="empty">No classes matching "' + srch + '"</div>';
+};
+
+// Also patch normal renderCls to show FU dot and position:relative
+const __renderCls = _renderCls;
+renderCls = (function(searchFn) {
+  return function() {
+    const srch = (document.getElementById('cl-srch')?.value || '').toLowerCase();
+    if (srch) { searchFn(); return; }
+    // Standard render with FU dots added
+    const lf = document.getElementById('cl-lv').value;
+    const wk = parseInt(document.getElementById('cl-wk').value) || ST.settings.currentWeek;
+    const showOm = document.getElementById('cl-om').checked;
+    const cont = document.getElementById('clscont');
+    cont.innerHTML = '';
+    DAYS_ALL.forEach(day => {
+      let cls = ST.classes.filter(c => c.day === day);
+      if (lf) cls = cls.filter(c => c.level === lf);
+      if (!showOm) cls = cls.filter(c => !c.omitted);
+      if (CU.role === 'Tutor') cls = cls.filter(c => c.tutorId === CU.tutorId);
+      if (!cls.length) return;
+      const col = dayCol[day];
+      const block = document.createElement('div'); block.className = 'dayblock';
+      block.innerHTML = `<div class="dayhdr" onclick="togDay('${day}')"><span class="daylbl">${day}</span><span class="dayct">${cls.length}</span>${DAYS_WARN.includes(day) ? '<span style="font-size:10px;color:var(--yellow);margin-left:4px">⚠ Unusual day</span>' : ''}<span class="dayarr${col ? ' col' : ''}">▾</span></div><div id="dc-${day}" style="${col ? 'display:none' : ''}"><div class="daycards">${cls.map(c => {
+        const tutor = ST.tutors.find(t => t.id === c.tutorId), rk = c.id + '_' + wk, roll = ST.rolls[rk] || {};
+        const done = c.studentIds.length > 0 && c.studentIds.filter(s => roll[s] && roll[s].hw).length >= c.studentIds.length;
+        const hasFU = ST.followUps.some(f => f.classId === c.id && f.week === wk && !f.resolved);
+        const isL6T5 = c.level === 'L6' && ST.settings.term === 5 && (c.subject === 'T.S' || c.subject === 'S');
+        const phase = isL6T5 ? l6phase(wk) : null;
+        const disp = isL6T5 ? phase : c.subject;
+        return `<div class="ccard${c.omitted ? ' omit' : ''}" onclick="openRoll('${c.id}')" style="position:relative">
+          ${hasFU ? '<span class="fu-dot" title="Follow-ups pending this week"></span>' : ''}
+          <div class="ccard-lv">${c.level}</div>
+          <div class="ccard-sj"><span class="tt" data-t="${sl(disp)}">${disp}</span>${phase ? `<span class="badge ${phase === 'T.S' ? 'b-pts' : 'b-psc'}">${phase === 'T.S' ? 'T.S Phase' : 'Sci Phase'}</span>` : ''}</div>
+          <div class="ccard-mt"><span>${c.time}</span><span>${c.room}</span></div>
+          <div class="ccard-ft"><span class="ccard-tr">${tutor ? tutor.name : '—'}</span><span style="font-size:10px;color:var(--text3)">${c.studentIds.length}</span><span class="badge ${done ? 'b-done' : 'b-pend'}">${done ? 'Done' : 'Pending'}</span></div>
+        </div>`;
+      }).join('')}</div></div>`;
+      cont.appendChild(block);
+    });
+    if (!cont.innerHTML) cont.innerHTML = '<div class="empty">No classes found</div>';
+  };
+})(renderCls);
+
+// ── BIND CLASS FORM FIX (no setTimeout) ──
+const _openAddCls = openAddCls;
+openAddCls = function() {
+  openM('Add Class', buildClsForm({}), () => {
+    const day = document.getElementById('mf-dy').value;
+    const subj = document.getElementById('mf-sj').value;
+    if (!subj) { notif('Select a subject', 'err'); return; }
+    const cust = document.getElementById('mf-cu')?.value?.trim();
+    ST.classes.push({ id: 'c' + Date.now(), day, subject: subj === 'Custom' ? (cust || 'Custom') : subj, level: document.getElementById('mf-lv').value, time: document.getElementById('mf-tm').value, room: document.getElementById('mf-rm').value, tutorId: document.getElementById('mf-tr').value, studentIds: [], omitted: false });
+    saveST(); renderMCls(); renderCls(); popFilters(); closeM(); notif('Class added', 'suc');
+  }, 'Add');
+  // Bind immediately via MutationObserver on modal visibility
+  const modal = document.getElementById('modal');
+  const obs = new MutationObserver(() => {
+    const lvEl = document.getElementById('mf-lv'), dyEl = document.getElementById('mf-dy');
+    if (lvEl && dyEl) {
+      obs.disconnect();
+      lvEl.onchange = () => updateSubjOpts();
+      dyEl.onchange = () => { const dw = document.getElementById('dw'); if (dw) dw.style.display = DAYS_WARN.includes(dyEl.value) ? 'block' : 'none'; };
+      updateSubjOpts();
+    }
+  });
+  obs.observe(modal, { attributes: true, attributeFilter: ['style'] });
+  setTimeout(() => { obs.disconnect(); const lv = document.getElementById('mf-lv'); if (lv) { lv.onchange = () => updateSubjOpts(); updateSubjOpts(); } }, 30);
+};
+
+const _openEditCls = openEditCls;
+openEditCls = function(cid) {
+  const c = ST.classes.find(x => x.id === cid); if (!c) return;
+  openM('Edit Class', buildClsForm(c), () => {
+    const day = document.getElementById('mf-dy').value, subj = document.getElementById('mf-sj').value;
+    const cust = document.getElementById('mf-cu')?.value?.trim();
+    c.day = day; c.subject = subj === 'Custom' ? (cust || c.subject) : subj; c.level = document.getElementById('mf-lv').value;
+    c.time = document.getElementById('mf-tm').value; c.room = document.getElementById('mf-rm').value; c.tutorId = document.getElementById('mf-tr').value;
+    saveST(); renderMCls(); renderCls(); closeM(); notif('Class updated', 'suc');
+  }, 'Save');
+  setTimeout(() => {
+    const lvEl = document.getElementById('mf-lv'), dyEl = document.getElementById('mf-dy');
+    if (lvEl) lvEl.onchange = () => updateSubjOpts();
+    if (dyEl) { dyEl.onchange = () => { const dw = document.getElementById('dw'); if (dw) dw.style.display = DAYS_WARN.includes(dyEl.value) ? 'block' : 'none'; }; if (DAYS_WARN.includes(c.day)) { const dw = document.getElementById('dw'); if (dw) dw.style.display = 'block'; } }
+    updateSubjOpts();
+    // Select the current subject
+    const sj = document.getElementById('mf-sj');
+    if (sj && c.subject) { Array.from(sj.options).forEach(o => { if (o.value === c.subject) o.selected = true; }); }
+  }, 20);
+};
+
+// ── UNDO FOR TUTOR/CLASS/OMIT ──
+const _openAddTut = openAddTut;
+openAddTut = function() {
+  const so = Object.entries(SCODES).map(([k,v]) => `<option value="${k}">${k} — ${v}</option>`).join('');
+  openM('Add Tutor', `<div class="mfg"><label>Name</label><input id="mf-n" placeholder="Tutor name"></div><div class="mfg"><label>Password</label><input id="mf-p" type="password" value="tutor123"></div><div class="mfg"><label>Subjects</label><select id="mf-s" multiple style="height:90px">${so}</select></div>`, () => {
+    const name = document.getElementById('mf-n').value.trim(); if (!name) { notif('Name required', 'err'); return; }
+    const tid = 't' + Date.now();
+    ST.tutors.push({ id: tid, name, password: document.getElementById('mf-p').value || 'tutor123', subjects: Array.from(document.getElementById('mf-s').selectedOptions).map(o => o.value) });
+    lastAct = { type: 'addTut', id: tid };
+    saveST(); renderMTut(); popFilters(); closeM(); notif('Tutor added', 'suc');
+    document.getElementById('btnundo').style.display = 'flex';
+  }, 'Add');
+};
+
+const _delTut = delTut;
+delTut = function(tid) {
+  const t = ST.tutors.find(x => x.id === tid);
+  lastAct = { type: 'delTut', tut: t ? {...t, subjects: [...t.subjects]} : null };
+  ST.tutors = ST.tutors.filter(t => t.id !== tid);
+  saveST(); renderMTut(); notif('Tutor deleted', 'err');
+  document.getElementById('btnundo').style.display = 'flex';
+};
+
+const _togOmit = togOmit;
+togOmit = function(cid) {
+  const c = ST.classes.find(x => x.id === cid);
+  lastAct = { type: 'togOmit', id: cid, was: c ? c.omitted : false };
+  if (c) c.omitted = !c.omitted;
+  saveST(); renderMCls(); renderCls(); notif('Class status updated', 'suc');
+  document.getElementById('btnundo').style.display = 'flex';
+};
+
+// Patch doUndo to handle new action types
+const _doUndo = doUndo;
+doUndo = function() {
+  if (!lastAct) return;
+  const a = lastAct;
+  if (a.type === 'addTut') { ST.tutors = ST.tutors.filter(t => t.id !== a.id); saveST(); renderMTut(); }
+  else if (a.type === 'delTut' && a.tut) { ST.tutors.push(a.tut); saveST(); renderMTut(); }
+  else if (a.type === 'togOmit') { const c = ST.classes.find(x => x.id === a.id); if (c) c.omitted = a.was; saveST(); renderMCls(); renderCls(); }
+  else { _doUndo(); return; }
+  lastAct = null;
+  document.getElementById('btnundo').style.display = 'none';
+  notif('Action undone', 'inf');
+};
+
+// ── BULK ASSIGN STUDENTS TO CLASS ──
+function openBulkAssign(cid) {
+  const cls = ST.classes.find(c => c.id === cid); if (!cls) return;
+  const unassigned = ST.students.filter(s => !cls.studentIds.includes(s.id) && s.status === 'active');
+  if (!unassigned.length) { notif('All active students already assigned', 'inf'); return; }
+  const checks = unassigned.map(s => `<label class="bulk-check"><input type="checkbox" value="${s.id}"> ${s.name} <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">${s.level}</span></label>`).join('');
+  openM('Bulk Assign Students', `
+    <div class="mfg"><label>Class: ${sl(cls.subject)} ${cls.level} — ${cls.day}</label></div>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button class="btn sm" onclick="document.querySelectorAll('#bulk-grid input').forEach(c=>c.checked=true)">Select All</button>
+      <button class="btn sm" onclick="document.querySelectorAll('#bulk-grid input').forEach(c=>c.checked=false)">Clear</button>
+      <input type="text" style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:3px 7px;font-size:11px;outline:none;flex:1" placeholder="Filter by name or level…" oninput="filterBulkGrid(this.value)">
+    </div>
+    <div class="bulk-select-grid" id="bulk-grid">${checks}</div>
+    <div class="hint" id="bulk-count">0 selected</div>
+  `, () => {
+    const sel = Array.from(document.querySelectorAll('#bulk-grid input:checked')).map(c => c.value);
+    if (!sel.length) { notif('No students selected', 'err'); return; }
+    sel.forEach(sid => { if (!cls.studentIds.includes(sid)) cls.studentIds.push(sid); });
+    lastAct = { type: 'bulkAssign', cid, sids: sel };
+    saveST(); renderMCls(); renderCls();
+    if (curCls === cid) loadRoll();
+    closeM(); notif(sel.length + ' students assigned', 'suc');
+    document.getElementById('btnundo').style.display = 'flex';
+  }, 'Assign');
+  // live count
+  setTimeout(() => {
+    document.querySelectorAll('#bulk-grid input').forEach(cb => {
+      cb.onchange = () => {
+        const n = document.querySelectorAll('#bulk-grid input:checked').length;
+        const bc = document.getElementById('bulk-count');
+        if (bc) bc.textContent = n + ' selected';
+      };
+    });
+  }, 20);
+}
+
+function filterBulkGrid(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('#bulk-grid .bulk-check').forEach(el => {
+    el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// Add undo for bulk assign
+const __doUndo = doUndo;
+doUndo = function() {
+  if (lastAct?.type === 'bulkAssign') {
+    const cls = ST.classes.find(c => c.id === lastAct.cid);
+    if (cls) cls.studentIds = cls.studentIds.filter(id => !lastAct.sids.includes(id));
+    lastAct = null; saveST(); renderMCls(); renderCls(); if (curCls) loadRoll();
+    document.getElementById('btnundo').style.display = 'none';
+    notif('Bulk assign undone', 'inf');
+  } else __doUndo();
+};
+
+// Add bulk assign button to class management table
+const _renderMCls = renderMCls;
+renderMCls = function() {
+  _renderMCls();
+  // inject bulk assign into each row's action cell
+  const rows = document.querySelectorAll('#ctbody tr');
+  rows.forEach(row => {
+    const acts = row.querySelector('.tblacts');
+    if (!acts) return;
+    const editBtn = acts.querySelector('button');
+    if (!editBtn) return;
+    const onclick = editBtn.getAttribute('onclick') || '';
+    const cidMatch = onclick.match(/openEditCls\('([^']+)'\)/);
+    if (!cidMatch) return;
+    const cid = cidMatch[1];
+    const ba = document.createElement('button');
+    ba.className = 'btn sm';
+    ba.textContent = 'Bulk Assign';
+    ba.setAttribute('onclick', `openBulkAssign('${cid}')`);
+    acts.insertBefore(ba, acts.children[1] || null);
+  });
+};
+
+// ── PRINT ROLL ──
+function printRoll() {
+  if (!curCls) return;
+  const cls = ST.classes.find(c => c.id === curCls);
+  const isL6T5 = cls && cls.level === 'L6' && ST.settings.term === 5;
+  const disp = isL6T5 ? l6phase(parseInt(document.getElementById('rwk').value)) : cls?.subject;
+  const ph = document.getElementById('print-header');
+  const pt2 = document.getElementById('print-title2'), ps2 = document.getElementById('print-sub2');
+  if (pt2) pt2.textContent = sl(disp || '') + ' — ' + (cls?.level || '') + ' | Week ' + document.getElementById('rwk').value;
+  if (ps2) ps2.textContent = (cls?.day || '') + ' · ' + (cls?.time || '') + ' · ' + (cls?.room || '') + ' | ' + (ST.tutors.find(t => t.id === cls?.tutorId)?.name || '');
+  if (ph) ph.style.display = 'block';
+  window.print();
+  setTimeout(() => { if (ph) ph.style.display = 'none'; }, 1000);
+}
+
+// ── LOCALSTORAGE SIZE CHECK ──
+function checkLSSize() {
+  try {
+    const used = new Blob([JSON.stringify(localStorage)]).size;
+    const warn = document.getElementById('ls-warn');
+    if (warn) warn.style.display = used > 4 * 1024 * 1024 ? 'block' : 'none';
+  } catch(e) {}
+}
+
+// ── REPORTS TAB ──
+function initReportFilters() {
+  const rt = document.getElementById('rp-tutor'); if (rt && rt.options.length <= 1) { ST.tutors.forEach(t => { const o = mkOpt(t.name, t.id); rt.appendChild(o); }); }
+  const rc = document.getElementById('rp-cls'); if (rc && rc.options.length <= 1) { ST.classes.forEach(c => { const t = ST.tutors.find(x => x.id === c.tutorId); const o = mkOpt(`${c.day} ${c.subject} (${c.level}) — ${t ? t.name : '—'}`, c.id); rc.appendChild(o); }); }
+  const rw = document.getElementById('rp-wk'); if (rw && rw.options.length <= 1) { for (let i = 1; i <= 10; i++) rw.innerHTML += `<option value="${i}">Week ${i}</option>`; }
+}
+
+function renderReport() {
+  initReportFilters();
+  const type = document.getElementById('rp-type')?.value || 'tutor';
+  const tf = document.getElementById('rp-tutor')?.value || '';
+  const cf = document.getElementById('rp-cls')?.value || '';
+  const wf = document.getElementById('rp-wk')?.value || '';
+  const cont = document.getElementById('rp-cont'); if (!cont) return;
+
+  if (type === 'tutor') renderTutorReport(tf, wf, cont);
+  else if (type === 'class') renderClassReport(cf, wf, cont);
+  else renderStudentReportSummary(wf, cont);
+}
+
+function renderTutorReport(tf, wf, cont) {
+  const tutors = tf ? ST.tutors.filter(t => t.id === tf) : ST.tutors;
+  let html = '';
+  tutors.forEach(tutor => {
+    const myCls = ST.classes.filter(c => c.tutorId === tutor.id);
+    const weeks = wf ? [parseInt(wf)] : [1,2,3,4,5,6,7,8,9,10];
+    let totalStudents = 0, totalH = 0, totalP = 0, totalN = 0, totalConcern = 0, totalFilled = 0;
+    myCls.forEach(cls => {
+      weeks.forEach(w => {
+        const roll = ST.rolls[cls.id + '_' + w] || {};
+        cls.studentIds.forEach(sid => {
+          const r = roll[sid];
+          if (!r) return;
+          totalFilled++;
+          if (r.hw === 'H') totalH++;
+          else if (r.hw === 'P') totalP++;
+          else if (r.hw === 'N') totalN++;
+          if (r.concern === 'Y') totalConcern++;
+        });
+      });
+      totalStudents += cls.studentIds.length;
+    });
+    const hwTotal = totalH + totalP + totalN;
+    html += `<div class="report-section">
+      <h3>${tutor.name} <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">${myCls.length} classes · ${totalStudents} students</span></h3>
+      <div class="report-grid">
+        <div class="rstat"><div class="rstat-lbl">HW Done</div><div class="rstat-val" style="color:var(--green)">${totalH}</div></div>
+        <div class="rstat"><div class="rstat-lbl">Partial</div><div class="rstat-val" style="color:var(--yellow)">${totalP}</div></div>
+        <div class="rstat"><div class="rstat-lbl">Not Done</div><div class="rstat-val" style="color:var(--red)">${totalN}</div></div>
+        <div class="rstat"><div class="rstat-lbl">HW Rate</div><div class="rstat-val" style="color:var(--accent)">${hwTotal ? Math.round(totalH/hwTotal*100) : 0}%</div></div>
+        <div class="rstat"><div class="rstat-lbl">Concerns</div><div class="rstat-val" style="color:${totalConcern?'var(--orange)':'var(--green)'}">${totalConcern}</div></div>
+        <div class="rstat"><div class="rstat-lbl">Roll Entries</div><div class="rstat-val">${totalFilled}</div></div>
+      </div>
+      ${myCls.map(cls => {
+        let cH=0,cP=0,cN=0,cC=0;
+        weeks.forEach(w => {
+          const roll = ST.rolls[cls.id+'_'+w]||{};
+          cls.studentIds.forEach(sid => {
+            const r=roll[sid];if(!r)return;
+            if(r.hw==='H')cH++;else if(r.hw==='P')cP++;else if(r.hw==='N')cN++;
+            if(r.concern==='Y')cC++;
+          });
+        });
+        return `<div style="background:var(--bg3);border-radius:var(--r);padding:8px 11px;margin-bottom:5px;display:flex;align-items:center;gap:12px">
+          <span class="tt" data-t="${sl(cls.subject)}" style="font-family:var(--mono);font-size:12px">${cls.subject}</span>
+          <span style="font-size:11px;color:var(--text2)">${cls.level} · ${cls.day}</span>
+          <span style="font-size:11px;color:var(--text3)">${cls.studentIds.length} students</span>
+          <span style="margin-left:auto;font-size:11px"><span style="color:var(--green)">H:${cH}</span> <span style="color:var(--yellow)">P:${cP}</span> <span style="color:var(--red)">N:${cN}</span>${cC?` <span style="color:var(--orange)">⚠${cC}</span>`:''}</span>
+        </div>`;
+      }).join('')}
+      ${Object.values(ST.sessionNotes).filter(sn=>sn?.note&&sn.tutorId===tutor.id&&(wf?sn.week===parseInt(wf):true)).slice(0,3).map(sn=>{
+        const cls=ST.classes.find(c=>c.id===sn.classId);
+        return `<div style="border-left:2px solid var(--accent);padding:6px 10px;margin-top:5px;font-size:11px;color:var(--text2)"><span style="color:var(--text3);font-family:var(--mono)">W${sn.week} ${cls?cls.day:''} ${cls?cls.subject:''}</span><br>${sn.note}</div>`;
+      }).join('')}
+    </div>`;
+  });
+  cont.innerHTML = html || '<div class="empty">No data</div>';
+}
+
+function renderClassReport(cf, wf, cont) {
+  const classes = cf ? ST.classes.filter(c => c.id === cf) : ST.classes;
+  const weeks = wf ? [parseInt(wf)] : [1,2,3,4,5,6,7,8,9,10];
+  let html = '';
+  classes.forEach(cls => {
+    const tutor = ST.tutors.find(t => t.id === cls.tutorId);
+    const students = ST.students.filter(s => cls.studentIds.includes(s.id));
+    html += `<div class="report-section">
+      <h3><span class="tt" data-t="${sl(cls.subject)}">${cls.subject}</span> — ${cls.level} <span style="font-size:11px;color:var(--text3)">${cls.day} · ${cls.time} · ${tutor ? tutor.name : '—'}</span></h3>
+      <table style="width:100%;border-collapse:collapse;font-size:11px">
+        <thead><tr style="background:var(--bg3)"><th style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--border)">Student</th><th style="padding:5px 8px;border-bottom:1px solid var(--border)">Lvl</th>${weeks.map(w=>`<th style="padding:5px 8px;border-bottom:1px solid var(--border);text-align:center">W${w}</th>`).join('')}<th style="padding:5px 8px;border-bottom:1px solid var(--border)">Rate</th></tr></thead>
+        <tbody>${students.map(s => {
+          const cells = weeks.map(w => {
+            const r = ST.rolls[cls.id+'_'+w]?.[s.id];
+            const hw = r?.hw || '';
+            const cls2 = hw === 'H' ? 'hwH' : hw === 'P' ? 'hwP' : hw === 'N' ? 'hwN' : 'hwe';
+            return `<td class="${cls2}" style="text-align:center;padding:4px 6px">${hw||'·'}</td>`;
+          });
+          const hw_vals = weeks.map(w => ST.rolls[cls.id+'_'+w]?.[s.id]?.hw).filter(Boolean);
+          const rate = hw_vals.length ? Math.round(hw_vals.filter(h=>h==='H').length/hw_vals.length*100) : 0;
+          const concern = weeks.some(w => ST.rolls[cls.id+'_'+w]?.[s.id]?.concern === 'Y');
+          return `<tr><td style="padding:4px 8px">${s.name}${concern?'<span style="color:var(--orange);margin-left:4px">⚠</span>':''}</td><td style="font-family:var(--mono);font-size:10px;padding:4px 8px;color:var(--text3)">${s.level}</td>${cells.join('')}<td style="padding:4px 8px;font-family:var(--mono);font-size:10px;color:${rate>=80?'var(--green)':rate>=50?'var(--yellow)':'var(--red)'}">${rate}%</td></tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>`;
+  });
+  cont.innerHTML = html || '<div class="empty">No data</div>';
+}
+
+function renderStudentReportSummary(wf, cont) {
+  const weeks = wf ? [parseInt(wf)] : [1,2,3,4,5,6,7,8,9,10];
+  const rows = ST.students.map(s => {
+    const myCls = ST.classes.filter(c => c.studentIds.includes(s.id));
+    let h=0,p=0,n=0,concern=false;
+    myCls.forEach(cls => weeks.forEach(w => {
+      const r = ST.rolls[cls.id+'_'+w]?.[s.id];
+      if (!r) return;
+      if (r.hw==='H') h++; else if (r.hw==='P') p++; else if (r.hw==='N') n++;
+      if (r.concern==='Y') concern = true;
+    }));
+    const total = h+p+n;
+    const rate = total ? Math.round(h/total*100) : null;
+    return { s, h, p, n, rate, concern, myCls };
+  }).sort((a,b) => (a.rate===null?-1:a.rate) - (b.rate===null?-1:b.rate));
+
+  cont.innerHTML = `<div class="report-section">
+    <h3>Student Summary ${wf ? '— Week '+wf : '— All Weeks'}</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:11px">
+      <thead><tr style="background:var(--bg3)">
+        <th style="text-align:left;padding:6px 10px;border-bottom:1px solid var(--border)">Student</th>
+        <th style="padding:6px 10px;border-bottom:1px solid var(--border)">Level</th>
+        <th style="padding:6px 10px;border-bottom:1px solid var(--border)">Classes</th>
+        <th style="padding:6px 10px;border-bottom:1px solid var(--border);color:var(--green)">H</th>
+        <th style="padding:6px 10px;border-bottom:1px solid var(--border);color:var(--yellow)">P</th>
+        <th style="padding:6px 10px;border-bottom:1px solid var(--border);color:var(--red)">N</th>
+        <th style="padding:6px 10px;border-bottom:1px solid var(--border)">Rate</th>
+        <th style="padding:6px 10px;border-bottom:1px solid var(--border)">Concern</th>
+      </tr></thead>
+      <tbody>${rows.map(({s,h,p,n,rate,concern,myCls}) => `<tr>
+        <td style="padding:5px 10px;font-weight:500">${s.name}</td>
+        <td style="padding:5px 10px;font-family:var(--mono);font-size:10px">${s.level}</td>
+        <td style="padding:5px 10px;font-size:10px;color:var(--text3)">${myCls.map(c=>c.subject).join(', ')||'—'}</td>
+        <td style="padding:5px 10px;text-align:center;color:var(--green)">${h}</td>
+        <td style="padding:5px 10px;text-align:center;color:var(--yellow)">${p}</td>
+        <td style="padding:5px 10px;text-align:center;color:var(--red)">${n}</td>
+        <td style="padding:5px 10px;text-align:center;font-family:var(--mono);font-size:10px;color:${rate===null?'var(--text3)':rate>=80?'var(--green)':rate>=50?'var(--yellow)':'var(--red)'}">${rate===null?'—':rate+'%'}</td>
+        <td style="padding:5px 10px;text-align:center">${concern?'<span style="color:var(--orange)">⚠</span>':'<span style="color:var(--green)">✓</span>'}</td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+function exportReportCSV() {
+  const type = document.getElementById('rp-type')?.value || 'tutor';
+  let csv = '', name = 'report';
+  if (type === 'student') {
+    name = 'student_report';
+    csv = 'Student,Level,Classes,H,P,N,HW Rate,Concern\n';
+    ST.students.forEach(s => {
+      const cls = ST.classes.filter(c => c.studentIds.includes(s.id));
+      let h=0,p=0,n=0,concern=false;
+      cls.forEach(c => { for(let w=1;w<=10;w++) { const r=ST.rolls[c.id+'_'+w]?.[s.id]; if(!r)return; if(r.hw==='H')h++;else if(r.hw==='P')p++;else if(r.hw==='N')n++; if(r.concern==='Y')concern=true; } });
+      const tot=h+p+n;
+      csv += `"${s.name}",${s.level},"${cls.map(c=>c.subject).join(';')}",${h},${p},${n},${tot?Math.round(h/tot*100)+'%':'—'},${concern?'Yes':'No'}\n`;
+    });
+  } else if (type === 'tutor') {
+    name = 'tutor_report';
+    csv = 'Tutor,Classes,Students,H,P,N,HW Rate,Concerns\n';
+    ST.tutors.forEach(t => {
+      const cls = ST.classes.filter(c => c.tutorId === t.id);
+      let h=0,p=0,n=0,concern=0,stu=0;
+      cls.forEach(c => { stu+=c.studentIds.length; for(let w=1;w<=10;w++) { const roll=ST.rolls[c.id+'_'+w]||{}; c.studentIds.forEach(sid => { const r=roll[sid]; if(!r)return; if(r.hw==='H')h++;else if(r.hw==='P')p++;else if(r.hw==='N')n++; if(r.concern==='Y')concern++; }); } });
+      const tot=h+p+n;
+      csv += `"${t.name}",${cls.length},${stu},${h},${p},${n},${tot?Math.round(h/tot*100)+'%':'—'},${concern}\n`;
+    });
+  }
+  dlFile(name+'.csv', csv, 'text/csv');
+  notif('Report exported', 'suc');
+}
+
+// ── MULTI-TERM HISTORY ──
+const _renderHist = renderHist;
+renderHist = function() {
+  const sid = document.getElementById('hs-s')?.value;
+  const termMode = document.getElementById('hs-term')?.value || 'current';
+  const cont = document.getElementById('histcont');
+  if (!sid) { cont.innerHTML = '<div class="empty">Select a student to view history</div>'; return; }
+  if (termMode === 'current') { _renderHist(); return; }
+
+  // All-terms view: show promo log + all roll data across all stored keys
+  const stu = ST.students.find(s => s.id === sid);
+  const cls = ST.classes.filter(c => c.studentIds.includes(sid));
+  const promos = ST.promoLog.filter(p => p.desc.includes(stu?.name || ''));
+
+  let html = '<div class="histwrap">';
+  if (promos.length) {
+    html += `<div class="hwk"><h3 style="color:var(--purple)">Promotion History</h3><div style="display:flex;flex-direction:column;gap:4px">`;
+    promos.forEach(p => { html += `<div style="font-size:11px;color:var(--text2);padding:4px 8px;background:var(--bg3);border-radius:5px"><span style="font-family:var(--mono);color:var(--text3)">${new Date(p.ts).toLocaleDateString('en-AU')}</span> — ${p.desc}</div>`; });
+    html += '</div></div>';
+  }
+  html += '<div class="hwk"><h3>Current Term — All Weeks</h3>';
+  for (let w = 1; w <= 10; w++) {
+    html += `<div style="font-size:10px;color:var(--accent);font-family:var(--mono);margin-top:8px;margin-bottom:4px">Week ${w}${w===ST.settings.currentWeek?' (current)':''}</div>`;
+    cls.forEach(c => {
+      const rk = c.id+'_'+w, r = ST.rolls[rk]?.[sid], sn = ST.sessionNotes[rk];
+      html += `<div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:var(--mono)">${c.subject} · ${c.day}</div>`;
+      if (r) html += `<div class="hgrid" style="margin-bottom:4px"><div class="hcell"><div class="hcl">HW</div><div class="hcv" style="color:${r.hw==='H'?'var(--green)':r.hw==='P'?'var(--yellow)':r.hw==='N'?'var(--red)':'inherit'}">${r.hw||'—'}</div></div><div class="hcell"><div class="hcl">Part.</div><div class="hcv">${r.participation||'—'}</div></div><div class="hcell"><div class="hcl">Attn.</div><div class="hcv">${r.attentiveness||'—'}</div></div><div class="hcell"><div class="hcl">Und.</div><div class="hcv">${r.understood||'—'}</div></div><div class="hcell"><div class="hcl">Concern</div><div class="hcv" style="color:${r.concern==='Y'?'var(--red)':'inherit'}">${r.concern||'—'}</div></div>${r.notes?`<div class="hcell" style="grid-column:span 2"><div class="hcl">Notes</div><div class="hcv" style="font-family:var(--font);font-size:11px;font-weight:400">${r.notes}</div></div>`:''}</div>`;
+      else html += `<div style="font-size:11px;color:var(--text3);font-style:italic;padding:2px 0 6px">No roll recorded</div>`;
+      if (sn?.note) html += `<div style="border-left:2px solid var(--accent);padding:4px 8px;margin-bottom:6px;font-size:11px;color:var(--text2)">${sn.note}</div>`;
+    });
+  }
+  html += '</div></div>';
+  cont.innerHTML = html;
+};
+
+// ── PATCH goTab for reports ──
+const ___goTab = goTab;
+goTab = function(name) {
+  ___goTab(name);
+  if (name === 'reports') { initReportFilters(); renderReport(); }
+  checkLSSize();
+};
+
+// ── PATCH initApp to show admin tabs including reports ──
+const _initApp = initApp;
+initApp = function() {
+  _initApp();
+  checkLSSize();
+  if (isAdmin()) {
+    const rmt = document.getElementById('mt-reports');
+    if (rmt) rmt.style.display = 'block';
+  }
+};
+
+// BOOT
+function mkOpt(text, value) {
+  if(typeof Option !== 'undefined') return new Option(text, value);
+  const o = document.createElement('option');
+  o._val = String(value); o._html = text;
+  Object.defineProperty(o, 'value', {get(){return this._val;}, set(v){this._val=String(v);}});
+  o.text = text;
+  return o;
+}
+loadST();
+</script>
+</body>
+</html>
